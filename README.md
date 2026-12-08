@@ -36,6 +36,7 @@ Comptes de démo (mot de passe `motdepasse123`) : `alice@example.com`, `bob@exam
 | --- | --- |
 | `python` n'est pas reconnu | Installer Python en cochant « Add python.exe to PATH », puis rouvrir le terminal |
 | `Address already in use` / port 8000 occupé | Fermer l'autre fenêtre de l'API, ou lancer `python -m uvicorn app.main:app --port 8001` |
+| `start.bat` : *Could not open requirements file* | `start.bat` a été lancé seul (par ex. double-clic **dans** le ZIP) : clic droit sur le ZIP → **Extraire tout…**, puis lancer `start.bat` dans le dossier extrait |
 | Postman : *Could not send request* | L'API doit être lancée sur votre machine. Avec Postman **dans le navigateur**, installer le *Postman Desktop Agent* (ou utiliser l'application Postman Desktop) : le site web ne peut pas joindre `127.0.0.1` |
 | Postman : erreurs 401 | Lancer la collection **en entier et dans l'ordre** (Run collection) : les connexions enregistrent les jetons |
 | Postman : erreurs 409 au 2ᵉ lancement | La collection crée des comptes : repartir d'une base vide (`python -m scripts.seed --reset` puis relancer l'API, ou supprimer `social_network.db`) |

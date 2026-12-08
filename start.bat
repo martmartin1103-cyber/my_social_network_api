@@ -3,6 +3,11 @@ REM Lancement en un clic sous Windows : double-cliquer sur ce fichier.
 chcp 65001 >nul
 cd /d "%~dp0"
 
+REM Le projet complet doit se trouver a cote de ce fichier (cas classique : double-clic
+REM sur start.bat DANS le ZIP telecharge : Windows ne sort alors que ce fichier).
+if not exist "requirements.txt" goto :incomplet
+if not exist "app\main.py" goto :incomplet
+
 where py >nul 2>nul && (set PY=py -3) || (set PY=python)
 %PY% --version >nul 2>nul
 if errorlevel 1 (
@@ -35,3 +40,15 @@ echo.
 start "" http://127.0.0.1:8000/docs
 python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 pause
+exit /b 0
+
+:incomplet
+echo [ERREUR] Fichiers du projet introuvables dans : %CD%
+echo.
+echo   start.bat doit etre lance depuis le dossier COMPLET du projet.
+echo   - ZIP telecharge sur GitHub : clic droit sur le ZIP, "Extraire tout...",
+echo     puis double-cliquer sur start.bat DANS le dossier extrait.
+echo   - Ou cloner le depot : git clone https://github.com/martmartin1103-cyber/my_social_network_api.git
+echo.
+pause
+exit /b 1
