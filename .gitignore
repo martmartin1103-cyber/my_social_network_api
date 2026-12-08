@@ -227,3 +227,6 @@ __pycache__/
 *.pyc
 .env
 *.db
+# Base SQLite locale
+*.db
+.env

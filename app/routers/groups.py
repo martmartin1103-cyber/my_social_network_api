@@ -1,135 +1,132 @@
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.models import Group, GroupMember, GroupRole, GroupType, User
+from app.deps import (
+    Pagination,
+    bad_request,
+    conflict,
+    forbidden,
+    get_current_user,
+    get_group_or_404,
+    get_membership,
+    not_found,
+    pagination,
+    require_group_admin,
+    require_group_content_access,
+)
+from app.models import Group, GroupMember, GroupRole, GroupType, Thread, User
 from app.schemas import (
     GroupCreate,
     GroupMemberAdd,
     GroupMemberResponse,
+    GroupMemberUpdate,
     GroupResponse,
     GroupUpdate,
 )
 
-router = APIRouter(
-    prefix="/api/v1/groups",
-    tags=["Groups"]
-)
+router = APIRouter(prefix="/api/v1/groups", tags=["Groups"])
 
-# 1. CRÉER UN GROUPE (+ ajout auto du créateur en admin)
-@router.post("", response_model=GroupResponse, status_code=status.HTTP_201_CREATED)
-def create_group(group: GroupCreate, db: Session = Depends(get_db)):
-    creator = db.query(User).filter(User.id == group.creator_id).first()
-    if not creator:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Utilisateur créateur introuvable."
-        )
 
-    db_group = Group(
-        name=group.name,
-        description=group.description,
-        icon_url=group.icon_url,
-        cover_photo_url=group.cover_photo_url,
-        group_type=group.group_type,
-        allow_member_posts=group.allow_member_posts,
-        allow_member_events=group.allow_member_events,
-    )
+@router.post("", response_model=GroupResponse, status_code=status.HTTP_201_CREATED, summary="Créer un groupe")
+def create_group(group: GroupCreate, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Le créateur devient administrateur. Un fil de discussion « Discussion générale » est créé."""
+    db_group = Group(**group.model_dump())
     db.add(db_group)
+    db.flush()
+    db.add(GroupMember(group_id=db_group.id, user_id=current_user.id, role=GroupRole.admin))
+    db.add(Thread(title="Discussion générale", group_id=db_group.id, author_id=current_user.id))
     db.commit()
     db.refresh(db_group)
-
-    # Règle métier : le créateur devient automatiquement administrateur
-    admin_membership = GroupMember(
-        group_id=db_group.id,
-        user_id=creator.id,
-        role=GroupRole.admin,
-    )
-    db.add(admin_membership)
-    db.commit()
-
     return db_group
 
 
-# 2. RECHERCHER / LISTER LES GROUPES (hors groupes secrets)
-@router.get("", response_model=List[GroupResponse])
+@router.get("", response_model=List[GroupResponse], summary="Rechercher des groupes")
 def search_groups(
-    q: Optional[str] = Query(None, description="Filtrer par nom ou description"),
-    db: Session = Depends(get_db)
+    q: Optional[str] = Query(None, description="Recherche dans le nom ou la description"),
+    page: Pagination = Depends(pagination),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    query = db.query(Group).filter(Group.group_type != GroupType.secret)
+    """Les groupes secrets n'apparaissent qu'à leurs membres."""
+    my_groups = db.query(GroupMember.group_id).filter(GroupMember.user_id == current_user.id)
+    query = db.query(Group).filter(or_(Group.group_type != GroupType.secret, Group.id.in_(my_groups)))
     if q:
-        pattern = f"%{q}%"
-        query = query.filter(
-            or_(Group.name.ilike(pattern), Group.description.ilike(pattern))
-        )
-    return query.all()
+        p = f"%{q}%"
+        query = query.filter(or_(Group.name.ilike(p), Group.description.ilike(p)))
+    return query.order_by(Group.id).offset(page.skip).limit(page.limit).all()
 
 
-# 3. DÉTAIL D'UN GROUPE
-@router.get("/{group_id}", response_model=GroupResponse)
-def get_group(group_id: int, db: Session = Depends(get_db)):
-    group = db.query(Group).filter(Group.id == group_id).first()
-    if not group:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Groupe introuvable.")
+@router.get("/{group_id}", response_model=GroupResponse, summary="Détail d'un groupe")
+def get_group(group_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    return get_group_or_404(db, group_id, current_user)
+
+
+@router.put("/{group_id}", response_model=GroupResponse, summary="Modifier un groupe (admin)")
+def update_group(
+    group_id: int,
+    group_update: GroupUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    group = get_group_or_404(db, group_id, current_user)
+    require_group_admin(db, group, current_user)
+    for field, value in group_update.model_dump(exclude_unset=True).items():
+        setattr(group, field, value)
+    db.commit()
+    db.refresh(group)
     return group
 
 
-# 4. MODIFIER UN GROUPE
-@router.put("/{group_id}", response_model=GroupResponse)
-def update_group(group_id: int, group_update: GroupUpdate, db: Session = Depends(get_db)):
-    db_group = db.query(Group).filter(Group.id == group_id).first()
-    if not db_group:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Groupe introuvable.")
-
-    for field, value in group_update.model_dump(exclude_unset=True).items():
-        setattr(db_group, field, value)
-
+@router.delete("/{group_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Supprimer un groupe (admin)")
+def delete_group(group_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Supprime aussi les membres, événements et discussions du groupe."""
+    group = get_group_or_404(db, group_id, current_user)
+    require_group_admin(db, group, current_user)
+    db.delete(group)
     db.commit()
-    db.refresh(db_group)
-    return db_group
 
 
-# 5. SUPPRIMER UN GROUPE
-@router.delete("/{group_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_group(group_id: int, db: Session = Depends(get_db)):
-    db_group = db.query(Group).filter(Group.id == group_id).first()
-    if not db_group:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Groupe introuvable.")
-
-    db.query(GroupMember).filter(GroupMember.group_id == group_id).delete()
-    db.delete(db_group)
-    db.commit()
-    return None
+# --------------------------------------------------------------------------
+# Membres
+# --------------------------------------------------------------------------
+@router.get("/{group_id}/members", response_model=List[GroupMemberResponse], summary="Lister les membres")
+def list_group_members(group_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    group = get_group_or_404(db, group_id, current_user)
+    require_group_content_access(db, group, current_user)
+    return db.query(GroupMember).filter(GroupMember.group_id == group_id).order_by(GroupMember.joined_at).all()
 
 
-# 6. LISTER LES MEMBRES D'UN GROUPE
-@router.get("/{group_id}/members", response_model=List[GroupMemberResponse])
-def list_group_members(group_id: int, db: Session = Depends(get_db)):
-    if not db.query(Group).filter(Group.id == group_id).first():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Groupe introuvable.")
-    return db.query(GroupMember).filter(GroupMember.group_id == group_id).all()
+@router.post(
+    "/{group_id}/members",
+    response_model=GroupMemberResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Ajouter un membre / rejoindre un groupe public",
+)
+def add_group_member(
+    group_id: int,
+    member: GroupMemberAdd,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """
+    * Un administrateur peut ajouter n'importe qui (membre ou administrateur).
+    * Un utilisateur peut rejoindre seul un groupe **public** (rôle membre).
+    """
+    group = get_group_or_404(db, group_id, current_user)
+    if not db.get(User, member.user_id):
+        raise not_found("Utilisateur")
 
+    is_admin = (m := get_membership(db, group_id, current_user.id)) is not None and m.role == GroupRole.admin
+    self_join = member.user_id == current_user.id and group.group_type == GroupType.public
+    if not is_admin and not (self_join and member.role == GroupRole.member):
+        raise forbidden("Seul un administrateur peut ajouter des membres à ce groupe.")
 
-# 7. AJOUTER UN MEMBRE OU ADMIN
-@router.post("/{group_id}/members", response_model=GroupMemberResponse, status_code=status.HTTP_201_CREATED)
-def add_group_member(group_id: int, member: GroupMemberAdd, db: Session = Depends(get_db)):
-    if not db.query(Group).filter(Group.id == group_id).first():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Groupe introuvable.")
-    if not db.query(User).filter(User.id == member.user_id).first():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Utilisateur introuvable.")
-
-    existing = db.query(GroupMember).filter(
-        GroupMember.group_id == group_id,
-        GroupMember.user_id == member.user_id
-    ).first()
-    if existing:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Cet utilisateur est déjà membre du groupe."
-        )
+    if get_membership(db, group_id, member.user_id):
+        raise conflict("Cet utilisateur est déjà membre du groupe.")
 
     db_member = GroupMember(group_id=group_id, user_id=member.user_id, role=member.role)
     db.add(db_member)
@@ -138,27 +135,49 @@ def add_group_member(group_id: int, member: GroupMemberAdd, db: Session = Depend
     return db_member
 
 
-# 8. RETIRER UN MEMBRE (en protégeant le dernier admin)
-@router.delete("/{group_id}/members/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-def remove_group_member(group_id: int, user_id: int, db: Session = Depends(get_db)):
-    membership = db.query(GroupMember).filter(
-        GroupMember.group_id == group_id,
-        GroupMember.user_id == user_id
-    ).first()
+def _admin_count(db: Session, group_id: int) -> int:
+    return db.query(GroupMember).filter(GroupMember.group_id == group_id, GroupMember.role == GroupRole.admin).count()
+
+
+@router.patch("/{group_id}/members/{user_id}", response_model=GroupMemberResponse, summary="Changer le rôle d'un membre")
+def update_group_member(
+    group_id: int,
+    user_id: int,
+    payload: GroupMemberUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    group = get_group_or_404(db, group_id, current_user)
+    require_group_admin(db, group, current_user)
+    membership = get_membership(db, group_id, user_id)
     if not membership:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Membre introuvable dans ce groupe.")
+        raise not_found("Membre")
+    if membership.role == GroupRole.admin and payload.role != GroupRole.admin and _admin_count(db, group_id) <= 1:
+        raise bad_request("Le groupe doit conserver au moins un administrateur.")
+    membership.role = payload.role
+    db.commit()
+    db.refresh(membership)
+    return membership
 
-    if membership.role == GroupRole.admin:
-        admin_count = db.query(GroupMember).filter(
-            GroupMember.group_id == group_id,
-            GroupMember.role == GroupRole.admin
-        ).count()
-        if admin_count <= 1:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Impossible de retirer le dernier administrateur du groupe."
-            )
 
+@router.delete(
+    "/{group_id}/members/{user_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Retirer un membre / quitter le groupe",
+)
+def remove_group_member(
+    group_id: int,
+    user_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    group = get_group_or_404(db, group_id, current_user)
+    if user_id != current_user.id:
+        require_group_admin(db, group, current_user)
+    membership = get_membership(db, group_id, user_id)
+    if not membership:
+        raise not_found("Membre")
+    if membership.role == GroupRole.admin and _admin_count(db, group_id) <= 1:
+        raise bad_request("Impossible de retirer le dernier administrateur du groupe.")
     db.delete(membership)
     db.commit()
-    return None
