@@ -6,7 +6,7 @@ TP sur la refonte des API d'un réseau social (type Facebook) visant à amélior
 
 | Support | Emplacement |
 | --- | --- |
-| **Documentation Postman publiée** | `👉 À COMPLÉTER : URL de publication Postman` (voir [Publier la documentation Postman](#publier-la-documentation-postman)) |
+| **Documentation Postman publiée** | https://www.postman.com/martmartin1103-cyber-2264768/martin-s-workspace/documentation/24w3lk4/my-social-networks-api)|
 | Collection Postman (132 requêtes avec exemples de réponses) | [`docs/postman/My_Social_Networks_API.postman_collection.json`](docs/postman/My_Social_Networks_API.postman_collection.json) |
 | Liste des endpoints (URL, authentification, codes) | [`docs/API.md`](docs/API.md) |
 | Spécification OpenAPI | [`docs/openapi.json`](docs/openapi.json) |
