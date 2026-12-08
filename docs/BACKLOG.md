@@ -1,99 +1,92 @@
-# Backlog — reste à réaliser (My Social Networks API v2.0.0)
+# Backlog — My Social Networks API v2.0.0
 
-> Établi le 08/12/2026 à partir du sujet PDF et de l'état du dépôt (commit `0ab516f`).
-> Priorité : **P0** = bloquant pour le rendu · **P1** = exigé par le cahier des charges · **P2** = bonus / qualité.
-> Taille : S (< 1 h) · M (1–3 h) · L (> 3 h).
+> Mis à jour le 08/12/2026. Légende : ✅ fait · ⏳ action manuelle restante.
 
-## Déjà fait
-Utilisateurs, groupes et événements, avec leurs routes de création, lecture, modification, suppression et recherche · invitation automatique des membres d'un groupe à ses événements · schéma Mermaid · specs pour les Sprints 1 et 2.
+## Bilan
+**Tout le cahier des charges est implémenté** (parties 2.1 à 2.8 + bonus covoiturage). Tests : 39 pytest, et la collection Postman passe entièrement dans Newman (132 requêtes, 0 échec).
 
----
-
-## EPIC 0 — Corrections du socle (P0)
-| ID | Tâche | Taille |
-|---|---|---|
-| T-01 | `app/main.py` : inclure chaque routeur **une seule fois** (supprime les « Duplicate Operation ID ») | S |
-| T-02 | Réencoder `requirements.txt` en UTF-8 (actuellement UTF-16, `pip install -r` peut échouer) | S |
-| T-03 | Ajouter à `Event` les champs `has_shopping_list`, `has_carpooling`, `has_ticketing` (présents dans le schéma, absents du modèle) | S |
-| T-04 | Événement : gérer **plusieurs organisateurs** (ajouter/retirer, interdire de retirer le dernier) | M |
-| T-05 | Protéger l'accès : événement privé visible des seuls invités, groupe privé/secret réservé aux membres (lecture du détail et des listes) | M |
-| T-06 | Respecter `allow_member_posts` du groupe (utilisé par les fils de discussion) | S |
-| T-07 | Hash du mot de passe : remplacer SHA-256 sans sel par bcrypt/argon2 (`passlib`) | S |
-| T-08 | Fichier `docs/Spécifications Fonctionnelles & Endpoints (Sprint 1)` : renommer en `.md` ou le fusionner avec `specifications.md` | S |
-
-## EPIC 1 — Fils de discussion (2.4) (P1)
-| ID | User story / règle | Taille |
-|---|---|---|
-| US-20 | Modèles `Thread`, `Message`, `MessageComment` + schémas Pydantic | M |
-| US-21 | Création, lecture, modification, suppression et liste des fils ; un fil est lié **soit** à un groupe, **soit** à un événement (XOR → `400` si 0 ou 2 liens) | M |
-| US-22 | Fil automatique à la création d'un groupe (cahier des charges 1.2) | S |
-| US-23 | Messages : créer, lister, modifier, supprimer — réservé aux membres du groupe ou aux participants de l'événement (`403` sinon) | M |
-| US-24 | Commentaires sur un message : créer, lister, modifier, supprimer — réservé aux membres ou participants | M |
-| US-25 | Seul l'auteur ou un admin/organisateur modifie ou supprime un message ou un commentaire | S |
-
-## EPIC 2 — Albums photo (2.5) (P1)
-| ID | User story / règle | Taille |
-|---|---|---|
-| US-30 | Modèles `PhotoAlbum`, `Photo`, `PhotoComment` | S |
-| US-31 | Albums d'un événement : créer, lire, modifier, supprimer (`/events/{id}/albums`) | M |
-| US-32 | Photos : ajout (URL) **uniquement par un participant** de l'événement ; lister, supprimer | M |
-| US-33 | Commentaires de photo par les participants : créer, lister, modifier, supprimer | M |
-
-## EPIC 3 — Sondages (2.6) (P1)
-| ID | User story / règle | Taille |
-|---|---|---|
-| US-40 | Modèles `Poll`, `PollQuestion`, `PollOption`, `PollVote` | M |
-| US-41 | Sondages : créer, lire, modifier, supprimer — **seulement par un organisateur** ; un sondage a au moins une question, chacune avec au moins deux réponses possibles | M |
-| US-42 | Vote par un participant : **une seule réponse par question** (contrainte unique `question_id + user_id`, `409` en cas de doublon) ; l'option doit appartenir à la question | M |
-| US-43 | Endpoint de résultats (nombre de votes par option) | S |
-
-## EPIC 4 — Billetterie (2.7) (P1)
-| ID | User story / règle | Taille |
-|---|---|---|
-| US-50 | Modèles `TicketType` (nom, montant, quantité) et `Ticket` (type, nom, prénom, adresse complète, date d'achat) | S |
-| US-51 | Types de billets : créer, lire, modifier, supprimer — par un organisateur, **sur un événement public avec billetterie activée** uniquement | M |
-| US-52 | Achat d'un billet : refusé si le stock est épuisé (`409`) ; **1 seul billet par personne extérieure** (dédoublonnage par email ou nom, prénom et adresse) | M |
-| US-53 | Liste des billets vendus (organisateur), annulation d'un billet (remise en stock) | S |
-
-## EPIC 5 — Shopping list (2.8) (P1)
-| ID | User story / règle | Taille |
-|---|---|---|
-| US-60 | Modèle `ShoppingItem` (nom, quantité, heure d'arrivée, user, event) + **unicité `(event_id, nom)`** | S |
-| US-61 | Articles : créer, lire, modifier, supprimer — seulement si `has_shopping_list` est activé (`400` sinon), par un participant ; `409` si l'article existe déjà pour l'événement | M |
-
-## EPIC 6 — Covoiturage (3, bonus) (P2)
-| ID | User story / règle | Taille |
-|---|---|---|
-| US-70 | Modèle `Carpool` (lieu de départ, heure de départ, prix, places, écart max en minutes) + réservations de places | M |
-| US-71 | Trajets : créer, lire, modifier, supprimer — seulement si `has_carpooling` est activé ; réserver ou annuler une place (refusé quand il n'y a plus de place) | M |
-
-## EPIC 7 — Recherche & partage (P2)
-| ID | Tâche | Taille |
-|---|---|---|
-| US-80 | Recherche `?q=` sur événements en respectant la visibilité (déjà partielle sur users/groups) | S |
-| US-81 | Lien de partage d'un événement d'un groupe public, pour les autres réseaux sociaux (cahier des charges 1.2) | S |
-| US-82 | Pagination (`skip`/`limit`) homogène sur toutes les listes | S |
-
-## EPIC 8 — Qualité & sécurité (P1)
-| ID | Tâche | Taille |
-|---|---|---|
-| Q-01 | Authentification JWT (`/auth/login`) + dépendance `get_current_user` à la place des `creator_id` / `organizer_id` passés dans le body | L |
-| Q-02 | Tests `pytest` + `TestClient` (base SQLite en mémoire) : un fichier par module, cas nominaux et règles métier | L |
-| Q-03 | Gestion d'erreurs homogène (format `{"detail": ...}`, codes 400/401/403/404/409) | S |
-
-## EPIC 9 — Livrables du rendu (P0)
-| ID | Tâche | Taille |
-|---|---|---|
-| L-01 | **Collection Postman** pour toutes les routes : URL, explication fonctionnelle et exemples de réponse pour chacune | L |
-| L-02 | **Publier la documentation Postman** et mettre son URL dans le README | S |
-| L-03 | Exporter la collection dans le dépôt (`docs/postman/*.json`) | S |
-| L-04 | README : finir « Stack technique » (FastAPI / SQLite), installation complète (venv, `pip install`, `uvicorn app.main:app --reload`), lien Swagger `/docs` | S |
-| L-05 | Compléter le schéma Mermaid : tables `SHOPPING_ITEMS`, `CARPOOLS`, `CARPOOL_BOOKINGS` | S |
-| L-06 | Données de démo (`seed.py`) pour la démonstration | S |
+**Une seule action reste à faire à la main :** publier la documentation Postman et mettre son URL dans le README (L-02).
 
 ---
 
-## Ordre de réalisation proposé
-1. **Sprint 2a** : EPIC 0, puis EPIC 1 (discussions) et EPIC 2 (albums)
-2. **Sprint 2b** : EPIC 3 (sondages), EPIC 4 (billetterie), EPIC 5 (shopping list)
-3. **Sprint 3** : Q-02 (tests), EPIC 9 (Postman et README), puis Q-01 (authentification) et EPIC 6/7 s'il reste du temps
+## EPIC 0 — Corrections du socle
+| ID | Tâche | Statut |
+|---|---|---|
+| T-01 | `app/main.py` : chaque routeur inclus une seule fois | ✅ |
+| T-02 | `requirements.txt` en UTF-8 (et dépendances à jour) | ✅ |
+| T-03 | Options `has_shopping_list`, `has_carpooling`, `has_ticketing` sur les événements | ✅ |
+| T-04 | Plusieurs organisateurs (ajout, promotion, dernier organisateur protégé) | ✅ |
+| T-05 | Accès : événement privé réservé aux invités, groupe privé/secret réservé aux membres | ✅ |
+| T-06 | `allow_member_posts` respecté dans les fils de discussion | ✅ |
+| T-07 | Mots de passe en PBKDF2-SHA256 salé | ✅ |
+| T-08 | Fichiers de specs renommés (`specifications_sprint1.md`, `notes_conception_sprint0.md`) | ✅ |
+
+## EPIC 1 — Fils de discussion (2.4)
+| ID | User story / règle | Statut |
+|---|---|---|
+| US-20 | Modèles `Thread`, `Message`, `MessageComment` | ✅ |
+| US-21 | Création, lecture, modification, suppression des fils ; lien groupe **XOR** événement (422 + contrainte en base) | ✅ |
+| US-22 | Fil « Discussion générale » créé automatiquement avec chaque groupe | ✅ |
+| US-23 | Messages réservés aux membres ou participants | ✅ |
+| US-24 | Commentaires sur les messages par les membres ou participants | ✅ |
+| US-25 | Modification par l'auteur ; suppression par l'auteur ou modération admin/organisateur | ✅ |
+
+## EPIC 2 — Albums photo (2.5)
+| ID | User story / règle | Statut |
+|---|---|---|
+| US-30 | Modèles `PhotoAlbum`, `Photo`, `PhotoComment` | ✅ |
+| US-31 | Albums d'un événement : créer, lire, modifier, supprimer | ✅ |
+| US-32 | Photos postées uniquement par les participants | ✅ |
+| US-33 | Commentaires de photos par les participants | ✅ |
+
+## EPIC 3 — Sondages (2.6)
+| ID | User story / règle | Statut |
+|---|---|---|
+| US-40 | Modèles `Poll`, `PollQuestion`, `PollOption`, `PollVote` | ✅ |
+| US-41 | Créés par un organisateur ; au moins 1 question, au moins 2 réponses par question ; ajout et suppression de questions | ✅ |
+| US-42 | 1 seule réponse par question (unicité en base, 409) ; modification et retrait de ses réponses | ✅ |
+| US-43 | Résultats (nombre de votes par réponse) | ✅ |
+
+## EPIC 4 — Billetterie (2.7)
+| ID | User story / règle | Statut |
+|---|---|---|
+| US-50 | Modèles `TicketType` et `Ticket` (nom, prénom, adresse complète, date d'achat) | ✅ |
+| US-51 | Types de billets gérés par les organisateurs, uniquement pour un événement public avec billetterie | ✅ |
+| US-52 | Achat sans compte ; stock limité (409) ; 1 billet par personne extérieure (même email → 409) | ✅ |
+| US-53 | Liste des billets vendus, correction, annulation (billet remis en vente) | ✅ |
+
+## EPIC 5 — Shopping list (2.8)
+| ID | User story / règle | Statut |
+|---|---|---|
+| US-60 | Modèle `ShoppingItem` (nom, quantité, heure d'arrivée) avec unicité `(event_id, name)` | ✅ |
+| US-61 | Articles gérés par les participants si l'option est activée ; doublon (insensible à la casse) → 409 | ✅ |
+
+## EPIC 6 — Covoiturage (bonus)
+| ID | User story / règle | Statut |
+|---|---|---|
+| US-70 | Modèles `Carpool` (départ, heure, prix, places, écart max) et `CarpoolBooking` | ✅ |
+| US-71 | Trajets : créer, lire, modifier, supprimer si l'option est activée ; réservation et annulation de places ; trajet complet → 409 | ✅ |
+
+## EPIC 7 — Recherche & partage
+| ID | Tâche | Statut |
+|---|---|---|
+| US-80 | Recherche `?q=` sur utilisateurs, groupes et événements, en respectant la visibilité | ✅ |
+| US-81 | Liens de partage (Facebook, X, LinkedIn, WhatsApp, email) pour les événements publics | ✅ |
+| US-82 | Pagination `skip` / `limit` sur les listes | ✅ |
+
+## EPIC 8 — Qualité & sécurité
+| ID | Tâche | Statut |
+|---|---|---|
+| Q-01 | Authentification JWT (`/auth/login`, `/auth/me`) ; fin des `creator_id` passés dans le corps des requêtes | ✅ |
+| Q-02 | Tests pytest (39) dont le scénario complet de la collection | ✅ |
+| Q-03 | Erreurs homogènes `{"detail": ...}` et codes 400 / 401 / 403 / 404 / 409 / 422 | ✅ |
+
+## EPIC 9 — Livrables du rendu
+| ID | Tâche | Statut |
+|---|---|---|
+| L-01 | Collection Postman : 132 requêtes avec description, URL, corps et exemple de réponse réelle | ✅ |
+| L-02 | **Publier la documentation Postman et mettre l'URL dans le README** | ⏳ manuel (procédure dans le README) |
+| L-03 | Collection exportée dans `docs/postman/` + `docs/openapi.json` + `docs/API.md` | ✅ |
+| L-04 | README : stack, installation, tests, architecture, règles d'accès | ✅ |
+| L-05 | Schéma Mermaid complet et aligné sur le code | ✅ |
+| L-06 | Données de démo (`python -m scripts.seed --reset`) | ✅ |

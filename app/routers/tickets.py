@@ -86,7 +86,10 @@ def create_ticket_type(
 ):
     event = get_event_or_404(db, event_id, current_user)
     require_event_manager(db, event, current_user)
-    _get_ticketing_event(db, event_id)
+    if event.visibility != EventVisibility.public:
+        raise bad_request("La billetterie n'est possible que pour un événement public.")
+    if not event.has_ticketing:
+        raise bad_request("La billetterie n'est pas activée pour cet événement.")
     tt = TicketType(event_id=event_id, **payload.model_dump())
     db.add(tt)
     db.commit()

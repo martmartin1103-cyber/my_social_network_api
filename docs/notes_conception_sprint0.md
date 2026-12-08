@@ -1,3 +1,5 @@
+> ℹ️ Document de conception historique. Les URL et règles **implémentées** sont dans [`API.md`](API.md) et la collection Postman (`postman/`).
+
 
 - Exigence métiers techniquofonctionnel de nouvelle API
 
