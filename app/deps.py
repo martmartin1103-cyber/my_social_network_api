@@ -18,7 +18,7 @@ from app.models import (
     InvitationStatus,
     User,
 )
-from app.security import decode_access_token
+from app.security import TokenError, decode_access_token
 
 bearer_scheme = HTTPBearer(auto_error=False, description="Jeton obtenu via POST /api/v1/auth/login")
 
@@ -45,24 +45,28 @@ def conflict(detail: str) -> HTTPException:
 # --------------------------------------------------------------------------
 # Authentification
 # --------------------------------------------------------------------------
+def _unauthorized(detail: str) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=detail,
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> User:
+    """Middleware JWT : vérifie l'en-tête `Authorization: Bearer <jeton>` avant d'accéder à la route."""
     if credentials is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Authentification requise.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-    user_id = decode_access_token(credentials.credentials)
-    user = db.get(User, user_id) if user_id is not None else None
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Jeton invalide ou expiré.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+        raise _unauthorized("Jeton manquant : envoyez l'en-tête « Authorization: Bearer <jeton> ».")
+    try:
+        user_id = decode_access_token(credentials.credentials)
+    except TokenError as exc:
+        raise _unauthorized(exc.message) from None
+    user = db.get(User, user_id)
+    if user is None:  # compte supprimé depuis l'émission du jeton
+        raise _unauthorized("Jeton invalide.")
     return user
 
 

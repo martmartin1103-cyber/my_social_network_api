@@ -90,3 +90,15 @@
 | L-04 | README : stack, installation, tests, architecture, règles d'accès | ✅ |
 | L-05 | Schéma Mermaid complet et aligné sur le code | ✅ |
 | L-06 | Données de démo (`python -m scripts.seed --reset`) | ✅ |
+
+## EPIC 10 — TP API & Sécurité (compte rendu : [`SECURITE.md`](SECURITE.md))
+| ID | Étape du TP | Statut |
+|---|---|---|
+| S-01 | En-têtes HTTP de sécurité (équivalent Helmet) + CORS limité aux origines autorisées | ✅ |
+| S-02 | JWT : signature, émetteur, expiration, algorithme imposé ; messages clairs (manquant / invalide / expiré) | ✅ |
+| S-03 | Validation et assainissement des entrées (Pydantic) : champs inconnus refusés, formats, longueurs, mot de passe fort, erreurs détaillées | ✅ |
+| S-04 | Rate limiting : 100 requêtes / heure par utilisateur, 5 connexions / minute par IP | ✅ |
+| S-05 | HTTPS avec certificat auto-signé (`python -m scripts.serve`) | ✅ |
+| S-06 | Gestion des erreurs sans fuite d'information (traces et SQL dans les journaux seulement) | ✅ |
+| S-07 | Audit `pip-audit` (0 vulnérabilité) et paquets à la dernière version | ✅ |
+| S-08 | 25 tests de sécurité (`tests/test_security.py`) | ✅ |

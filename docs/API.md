@@ -1,10 +1,10 @@
-# Documentation des endpoints — My Social Networks API v2.0.0
+# Documentation des endpoints — My Social Networks API v2.1.0
 
 > Fichier généré par `python -m scripts.build_postman` à partir du code (OpenAPI).
-> Documentation interactive : `http://127.0.0.1:8000/docs` (Swagger) ou `/redoc`.
+> Documentation interactive : `https://127.0.0.1:8443/docs` (Swagger) ou `/redoc`.
 > Exemples de requêtes et de réponses : collection Postman `docs/postman/`.
 
-Base URL : `http://127.0.0.1:8000` — 🔒 = en-tête `Authorization: Bearer <jeton>` requis.
+Base URL : `https://127.0.0.1:8443` — 🔒 = en-tête `Authorization: Bearer <jeton>` requis.
 
 ## Codes de retour
 | Code | Signification |
@@ -17,9 +17,13 @@ Base URL : `http://127.0.0.1:8000` — 🔒 = en-tête `Authorization: Bearer <j
 | 403 | Action non autorisée pour cet utilisateur |
 | 404 | Ressource introuvable (ou invisible : groupe secret, événement privé) |
 | 409 | Conflit / doublon (email, vote, billet, article) |
-| 422 | Données invalides (format, champ manquant, dates incohérentes) |
+| 413 | Corps de requête trop volumineux (> 1 Mo) |
+| 422 | Données invalides (format, champ manquant ou inconnu, dates incohérentes) |
+| 429 | Trop de requêtes (rate limiting) |
+| 500 | Erreur interne (aucun détail technique renvoyé, seulement un `error_id`) |
 
-Les erreurs ont la forme `{"detail": "message"}`.
+Les erreurs ont la forme `{"detail": "message"}`. Les erreurs de validation (422) ajoutent la liste
+`errors` : `[{"field": "password", "message": "...", "type": "..."}]`.
 
 
 ## Système

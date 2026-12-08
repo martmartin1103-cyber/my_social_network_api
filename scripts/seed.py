@@ -4,6 +4,7 @@ Remplit la base locale avec les données de démonstration (scénario de la coll
 Usage : python -m scripts.seed          (refuse si la base contient déjà des utilisateurs)
         python -m scripts.seed --reset  (vide la base avant)
 """
+import os
 import sys
 import warnings
 from pathlib import Path
@@ -11,6 +12,9 @@ from pathlib import Path
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+# Le scénario enchaîne plus de 100 requêtes en interne : pas de rate limiting ici
+os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
 
 from fastapi.testclient import TestClient  # noqa: E402
 

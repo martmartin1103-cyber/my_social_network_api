@@ -10,7 +10,8 @@ TP sur la refonte des API d'un réseau social (type Facebook) visant à amélior
 | Collection Postman (132 requêtes avec exemples de réponses) | [`docs/postman/My_Social_Networks_API.postman_collection.json`](docs/postman/My_Social_Networks_API.postman_collection.json) |
 | Liste des endpoints (URL, authentification, codes) | [`docs/API.md`](docs/API.md) |
 | Spécification OpenAPI | [`docs/openapi.json`](docs/openapi.json) |
-| Documentation interactive (API lancée) | Swagger : <http://127.0.0.1:8000/docs> · ReDoc : <http://127.0.0.1:8000/redoc> |
+| Documentation interactive (API lancée) | Swagger : <https://127.0.0.1:8443/docs> · ReDoc : <https://127.0.0.1:8443/redoc> |
+| **TP API & Sécurité (compte rendu)** | [`docs/SECURITE.md`](docs/SECURITE.md) |
 | Backlog et suivi | [`docs/BACKLOG.md`](docs/BACKLOG.md) |
 
 ## 🚀 Démarrage rapide
@@ -18,7 +19,8 @@ TP sur la refonte des API d'un réseau social (type Facebook) visant à amélior
 **Windows** : double-cliquer sur **`start.bat`**.
 **macOS / Linux** : lancer `./start.sh` dans un terminal.
 
-Le script installe tout, charge des données de démo, démarre l'API et ouvre <http://127.0.0.1:8000/docs>.
+Le script installe tout, charge des données de démo, crée un certificat HTTPS auto-signé, démarre l'API et ouvre <https://127.0.0.1:8443/docs>.
+Le navigateur signale un certificat non reconnu : c'est normal en local (**Paramètres avancés → Continuer vers 127.0.0.1**).
 Seul prérequis : [Python 3.11 ou plus récent](https://www.python.org/downloads/). Sous Windows, cocher **« Add python.exe to PATH »** pendant l'installation.
 
 **Sans rien installer** : sur GitHub, bouton **Code → Codespaces → Create codespace on main**. L'API démarre toute seule et la page `/docs` s'ouvre dans le navigateur.
@@ -26,7 +28,7 @@ Seul prérequis : [Python 3.11 ou plus récent](https://www.python.org/downloads
 Comptes de démo (mot de passe `motdepasse123`) : `alice@example.com`, `bob@example.com`, `carol@example.com`.
 
 ### Tester dans le navigateur (Swagger)
-1. Ouvrir <http://127.0.0.1:8000/docs>.
+1. Ouvrir <https://127.0.0.1:8443/docs>.
 2. `POST /api/v1/auth/login` → **Try it out** → `{"email": "alice@example.com", "password": "motdepasse123"}` → **Execute**.
 3. Copier `access_token`, cliquer sur **Authorize** 🔓 en haut de la page, coller le jeton, valider.
 4. Toutes les routes sont maintenant testables avec **Try it out**.
@@ -35,7 +37,9 @@ Comptes de démo (mot de passe `motdepasse123`) : `alice@example.com`, `bob@exam
 | Problème | Solution |
 | --- | --- |
 | `python` n'est pas reconnu | Installer Python en cochant « Add python.exe to PATH », puis rouvrir le terminal |
-| `Address already in use` / port 8000 occupé | Fermer l'autre fenêtre de l'API, ou lancer `python -m uvicorn app.main:app --port 8001` |
+| `Address already in use` / port 8443 occupé | Fermer l'autre fenêtre de l'API, ou lancer `python -m scripts.serve --port 8444` |
+| Postman : *SSL Error: Self signed certificate* | Postman → *Settings → General* → désactiver **SSL certificate verification** (certificat de test) |
+| Erreur 429 *Trop de requêtes* | Limite de 100 requêtes / heure par utilisateur et 5 connexions / minute : attendre le délai indiqué, ou relancer l'API (compteurs en mémoire) |
 | Postman : *Could not send request* | L'API doit être lancée sur votre machine. Avec Postman **dans le navigateur**, installer le *Postman Desktop Agent* (ou utiliser l'application Postman Desktop) : le site web ne peut pas joindre `127.0.0.1` |
 | Postman : erreurs 401 | Lancer la collection **en entier et dans l'ordre** (Run collection) : les connexions enregistrent les jetons |
 | Postman : erreurs 409 au 2ᵉ lancement | La collection crée des comptes : repartir d'une base vide (`python -m scripts.seed --reset` puis relancer l'API, ou supprimer `social_network.db`) |
@@ -56,7 +60,7 @@ Comptes de démo (mot de passe `motdepasse123`) : `alice@example.com`, `bob@exam
 * **Langage / Framework** : Python 3.11+ / [FastAPI](https://fastapi.tiangolo.com/)
 * **Base de données** : SQLite (par défaut) via l'ORM SQLAlchemy 2 — toute base SQL compatible via `DATABASE_URL`
 * **Validation** : Pydantic 2
-* **Sécurité** : JWT (PyJWT), mots de passe hachés en PBKDF2-SHA256 avec sel
+* **Sécurité** : HTTPS, en-têtes façon Helmet, CORS, JWT (PyJWT), rate limiting (`limits`), validation Pydantic, erreurs sans fuite d'information, mots de passe hachés en PBKDF2-SHA256 avec sel, audit `pip-audit` — voir [`docs/SECURITE.md`](docs/SECURITE.md)
 * **Tests** : pytest
 * **Documentation** : Postman, OpenAPI (Swagger / ReDoc)
 
@@ -72,18 +76,15 @@ Comptes de démo (mot de passe `motdepasse123`) : `alice@example.com`, `bob@exam
    source .venv/bin/activate   # Windows : .venv\Scripts\activate
    pip install -r requirements.txt
    ```
-3. (Optionnel) Configurer l'application dans un fichier `.env` :
-   ```dotenv
-   DATABASE_URL=sqlite:///./social_network.db
-   SECRET_KEY=une-cle-secrete-longue-et-aleatoire
-   ACCESS_TOKEN_EXPIRE_MINUTES=1440
-   PUBLIC_BASE_URL=https://mysocialnetwork.example.com
-   ```
-4. Lancer l'API :
+3. (Optionnel) Configurer l'application : copier [`.env.example`](.env.example) en `.env` et l'adapter
+   (`SECRET_KEY`, `CORS_ORIGINS`, limites de requêtes…). Sans `SECRET_KEY`, une clé aléatoire est
+   générée à chaque démarrage (les jetons ne survivent pas à un redémarrage).
+4. Lancer l'API en HTTPS (le certificat auto-signé est créé au premier lancement dans `certs/`) :
    ```bash
-   uvicorn app.main:app --reload
+   python -m scripts.serve --reload
    ```
-   L'API répond sur <http://127.0.0.1:8000> ; la documentation interactive est sur `/docs`.
+   L'API répond sur <https://127.0.0.1:8443> ; la documentation interactive est sur `/docs`.
+   (En HTTP simple, pour du débogage : `uvicorn app.main:app --reload`.)
 5. (Optionnel) Charger les données de démonstration :
    ```bash
    python -m scripts.seed --reset
@@ -95,22 +96,27 @@ Comptes de démo (mot de passe `motdepasse123`) : `alice@example.com`, `bob@exam
 ## Utilisation rapide
 ```bash
 # 1. Créer un compte
-curl -X POST http://127.0.0.1:8000/api/v1/users -H "Content-Type: application/json" \
+curl --cacert certs/cert.pem -X POST https://127.0.0.1:8443/api/v1/users -H "Content-Type: application/json" \
   -d '{"username":"alice","email":"alice@example.com","password":"motdepasse123"}'
 
 # 2. Se connecter et récupérer le jeton
-curl -X POST http://127.0.0.1:8000/api/v1/auth/login -H "Content-Type: application/json" \
+curl --cacert certs/cert.pem -X POST https://127.0.0.1:8443/api/v1/auth/login -H "Content-Type: application/json" \
   -d '{"email":"alice@example.com","password":"motdepasse123"}'
 
 # 3. Appeler une route protégée
-curl http://127.0.0.1:8000/api/v1/auth/me -H "Authorization: Bearer <jeton>"
+curl --cacert certs/cert.pem https://127.0.0.1:8443/api/v1/auth/me -H "Authorization: Bearer <jeton>"
 ```
 
 ## Tests
 ```bash
 pytest
 ```
-39 tests : règles métier de chaque module, plus l'exécution du scénario complet de la collection Postman.
+64 tests : règles métier de chaque module, sécurité (`tests/test_security.py` : en-têtes, CORS, JWT, validation, rate limiting, erreurs), plus l'exécution du scénario complet de la collection Postman.
+
+Audit des dépendances :
+```bash
+pip-audit -r requirements.txt
+```
 
 ## Collection Postman
 La collection est **générée à partir du code** par un scénario de démonstration exécuté contre l'API : chaque requête contient une description, son URL, son corps et un exemple de réponse réelle.
@@ -121,7 +127,7 @@ python -m scripts.build_postman   # régénère docs/postman, docs/openapi.json 
 
 ### Importer et exécuter
 1. Postman → **Import** → `docs/postman/My_Social_Networks_API.postman_collection.json`.
-2. Lancer l'API sur une base vide (`python -m scripts.seed --reset` n'est pas nécessaire ici).
+2. Lancer l'API sur une base vide (`python -m scripts.serve`) et, le certificat étant auto-signé, désactiver *SSL certificate verification* dans les réglages de Postman.
 3. **Run collection** : les 132 requêtes s'exécutent dans l'ordre. Les identifiants et jetons sont enregistrés automatiquement dans les variables de collection.
 
 ### Publier la documentation Postman
@@ -136,7 +142,11 @@ app/
 ├── database.py      # Moteur SQLAlchemy, session, clés étrangères SQLite
 ├── models.py        # Modèles (tables)
 ├── schemas.py       # Schémas Pydantic (entrées / sorties)
+├── config.py        # Configuration (variables d'environnement)
 ├── security.py      # Hachage des mots de passe, jetons JWT
+├── middleware.py    # En-têtes de sécurité (Helmet), taille max des requêtes
+├── rate_limit.py    # Limitation du nombre de requêtes
+├── errors.py        # Gestion centralisée des erreurs
 ├── deps.py          # Utilisateur connecté, pagination, règles d'accès partagées
 └── routers/         # Un routeur par module
     ├── auth.py  users.py  groups.py  events.py  threads.py
@@ -144,7 +154,9 @@ app/
 scripts/
 ├── scenario.py      # Scénario de démo complet (source de la collection Postman)
 ├── build_postman.py # Génère la collection Postman, openapi.json et API.md
-└── seed.py          # Charge les données de démo dans la base locale
+├── seed.py          # Charge les données de démo dans la base locale
+├── gen_cert.py      # Génère le certificat HTTPS auto-signé
+└── serve.py         # Lance l'API en HTTPS
 tests/               # Tests pytest
 docs/                # Documentation (Postman, OpenAPI, endpoints, backlog, specs)
 ```

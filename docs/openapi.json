@@ -3,7 +3,7 @@
   "info": {
     "title": "My Social Networks API",
     "description": "Refonte des API d'un réseau social : groupes, événements, discussions, albums, sondages, billetterie, shopping list et covoiturage.",
-    "version": "2.0.0"
+    "version": "2.1.0"
   },
   "paths": {
     "/api/v1/auth/login": {
@@ -12,7 +12,7 @@
           "Auth"
         ],
         "summary": "Se connecter et obtenir un jeton",
-        "description": "Retourne un jeton JWT à envoyer ensuite dans l'en-tête `Authorization: Bearer <jeton>`.",
+        "description": "Retourne un jeton JWT à envoyer ensuite dans l'en-tête `Authorization: Bearer <jeton>`.\n\nLimité à 5 tentatives par minute et par adresse IP (protection contre le brute force).",
         "operationId": "login_api_v1_auth_login_post",
         "requestBody": {
           "content": {
@@ -4856,7 +4856,9 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 5000,
+                "minLength": 0
               },
               {
                 "type": "null"
@@ -4865,6 +4867,7 @@
             "title": "Description"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "title"
@@ -4940,7 +4943,9 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 5000,
+                "minLength": 0
               },
               {
                 "type": "null"
@@ -4949,6 +4954,7 @@
             "title": "Description"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "AlbumUpdate"
       },
@@ -4991,6 +4997,7 @@
           },
           "price": {
             "type": "number",
+            "maximum": 10000.0,
             "minimum": 0.0,
             "title": "Price",
             "default": 0
@@ -5003,12 +5010,14 @@
           },
           "max_detour_minutes": {
             "type": "integer",
+            "maximum": 1440.0,
             "minimum": 0.0,
             "title": "Max Detour Minutes",
             "description": "Temps maximum d'écart accepté, en minutes",
             "default": 0
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "departure_location",
@@ -5115,6 +5124,7 @@
             "anyOf": [
               {
                 "type": "number",
+                "maximum": 10000.0,
                 "minimum": 0.0
               },
               {
@@ -5140,6 +5150,7 @@
             "anyOf": [
               {
                 "type": "integer",
+                "maximum": 1440.0,
                 "minimum": 0.0
               },
               {
@@ -5149,6 +5160,7 @@
             "title": "Max Detour Minutes"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "CarpoolUpdate"
       },
@@ -5161,6 +5173,7 @@
             "title": "Content"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "content"
@@ -5178,7 +5191,9 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 5000,
+                "minLength": 0
               },
               {
                 "type": "null"
@@ -5205,7 +5220,10 @@
           "cover_photo_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^https?://[^\\s<>\\\"']+$",
+                "description": "URL http(s)"
               },
               {
                 "type": "null"
@@ -5234,21 +5252,26 @@
           },
           "organizer_ids": {
             "items": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1.0
             },
             "type": "array",
+            "maxItems": 100,
             "title": "Organizer Ids",
             "description": "Co-organisateurs (en plus du créateur)"
           },
           "participant_ids": {
             "items": {
-              "type": "integer"
+              "type": "integer",
+              "minimum": 1.0
             },
             "type": "array",
+            "maxItems": 1000,
             "title": "Participant Ids",
             "description": "Personnes invitées"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -5262,6 +5285,7 @@
         "properties": {
           "user_id": {
             "type": "integer",
+            "minimum": 1.0,
             "title": "User Id"
           },
           "role": {
@@ -5269,6 +5293,7 @@
             "default": "participant"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "user_id"
@@ -5330,6 +5355,7 @@
             ]
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "EventParticipantUpdate"
       },
@@ -5344,7 +5370,9 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 5000,
+                "minLength": 0
               },
               {
                 "type": "null"
@@ -5371,7 +5399,10 @@
           "cover_photo_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^https?://[^\\s<>\\\"']+$",
+                "description": "URL http(s)"
               },
               {
                 "type": "null"
@@ -5456,7 +5487,9 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 5000,
+                "minLength": 0
               },
               {
                 "type": "null"
@@ -5504,7 +5537,10 @@
           "cover_photo_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^https?://[^\\s<>\\\"']+$",
+                "description": "URL http(s)"
               },
               {
                 "type": "null"
@@ -5556,6 +5592,7 @@
             "title": "Has Carpooling"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "EventUpdate"
       },
@@ -5578,7 +5615,9 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 5000,
+                "minLength": 0
               },
               {
                 "type": "null"
@@ -5589,7 +5628,10 @@
           "icon_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^https?://[^\\s<>\\\"']+$",
+                "description": "URL http(s)"
               },
               {
                 "type": "null"
@@ -5600,7 +5642,10 @@
           "cover_photo_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^https?://[^\\s<>\\\"']+$",
+                "description": "URL http(s)"
               },
               {
                 "type": "null"
@@ -5623,6 +5668,7 @@
             "default": true
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name"
@@ -5633,6 +5679,7 @@
         "properties": {
           "user_id": {
             "type": "integer",
+            "minimum": 1.0,
             "title": "User Id"
           },
           "role": {
@@ -5640,6 +5687,7 @@
             "default": "member"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "user_id"
@@ -5680,6 +5728,7 @@
             "$ref": "#/components/schemas/GroupRole"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "role"
@@ -5697,7 +5746,9 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 5000,
+                "minLength": 0
               },
               {
                 "type": "null"
@@ -5708,7 +5759,10 @@
           "icon_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^https?://[^\\s<>\\\"']+$",
+                "description": "URL http(s)"
               },
               {
                 "type": "null"
@@ -5719,7 +5773,10 @@
           "cover_photo_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^https?://[^\\s<>\\\"']+$",
+                "description": "URL http(s)"
               },
               {
                 "type": "null"
@@ -5794,7 +5851,9 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 5000,
+                "minLength": 0
               },
               {
                 "type": "null"
@@ -5805,7 +5864,10 @@
           "icon_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^https?://[^\\s<>\\\"']+$",
+                "description": "URL http(s)"
               },
               {
                 "type": "null"
@@ -5816,7 +5878,10 @@
           "cover_photo_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^https?://[^\\s<>\\\"']+$",
+                "description": "URL http(s)"
               },
               {
                 "type": "null"
@@ -5857,6 +5922,7 @@
             "title": "Allow Member Events"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "GroupUpdate"
       },
@@ -5891,9 +5957,12 @@
           },
           "password": {
             "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
             "title": "Password"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "email",
@@ -6066,13 +6135,17 @@
         "properties": {
           "url": {
             "type": "string",
-            "minLength": 1,
-            "title": "Url"
+            "maxLength": 2048,
+            "pattern": "^https?://[^\\s<>\\\"']+$",
+            "title": "Url",
+            "description": "URL http(s)"
           },
           "caption": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 1000,
+                "minLength": 0
               },
               {
                 "type": "null"
@@ -6081,6 +6154,7 @@
             "title": "Caption"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "url"
@@ -6137,7 +6211,9 @@
           "caption": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 1000,
+                "minLength": 0
               },
               {
                 "type": "null"
@@ -6146,6 +6222,7 @@
             "title": "Caption"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "PhotoUpdate"
       },
@@ -6160,7 +6237,9 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 5000,
+                "minLength": 0
               },
               {
                 "type": "null"
@@ -6173,11 +6252,13 @@
               "$ref": "#/components/schemas/PollQuestionCreate"
             },
             "type": "array",
+            "maxItems": 50,
             "minItems": 1,
             "title": "Questions",
-            "description": "Au moins 1 question"
+            "description": "1 à 50 questions"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "title",
@@ -6213,14 +6294,18 @@
           },
           "options": {
             "items": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 200,
+              "minLength": 1
             },
             "type": "array",
+            "maxItems": 20,
             "minItems": 2,
             "title": "Options",
-            "description": "Au moins 2 réponses possibles"
+            "description": "2 à 20 réponses possibles"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "text",
@@ -6357,7 +6442,9 @@
           "description": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 5000,
+                "minLength": 0
               },
               {
                 "type": "null"
@@ -6366,6 +6453,7 @@
             "title": "Description"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "PollUpdate"
       },
@@ -6453,6 +6541,7 @@
           },
           "quantity": {
             "type": "integer",
+            "maximum": 10000.0,
             "minimum": 1.0,
             "title": "Quantity",
             "default": 1
@@ -6464,6 +6553,7 @@
             "description": "Heure d'arrivée à l'événement"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -6535,6 +6625,7 @@
             "anyOf": [
               {
                 "type": "integer",
+                "maximum": 10000.0,
                 "minimum": 1.0
               },
               {
@@ -6556,6 +6647,7 @@
             "title": "Arrival Time"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "ShoppingItemUpdate"
       },
@@ -6570,7 +6662,8 @@
           "group_id": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1.0
               },
               {
                 "type": "null"
@@ -6581,7 +6674,8 @@
           "event_id": {
             "anyOf": [
               {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 1.0
               },
               {
                 "type": "null"
@@ -6590,6 +6684,7 @@
             "title": "Event Id"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "title"
@@ -6662,6 +6757,7 @@
             "title": "Title"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "title"
@@ -6696,8 +6792,9 @@
           },
           "postal_code": {
             "type": "string",
-            "maxLength": 20,
-            "minLength": 1,
+            "maxLength": 12,
+            "minLength": 2,
+            "pattern": "^[A-Za-z0-9 -]+$",
             "title": "Postal Code"
           },
           "city": {
@@ -6714,9 +6811,11 @@
           },
           "ticket_type_id": {
             "type": "integer",
+            "minimum": 1.0,
             "title": "Ticket Type Id"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "first_name",
@@ -6804,17 +6903,20 @@
           },
           "price": {
             "type": "number",
+            "maximum": 100000.0,
             "minimum": 0.0,
             "title": "Price",
             "description": "Montant en euros"
           },
           "quantity": {
             "type": "integer",
+            "maximum": 1000000.0,
             "minimum": 1.0,
             "title": "Quantity",
             "description": "Nombre de billets disponibles"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -6885,6 +6987,7 @@
             "anyOf": [
               {
                 "type": "number",
+                "maximum": 100000.0,
                 "minimum": 0.0
               },
               {
@@ -6897,6 +7000,7 @@
             "anyOf": [
               {
                 "type": "integer",
+                "maximum": 1000000.0,
                 "minimum": 0.0
               },
               {
@@ -6906,6 +7010,7 @@
             "title": "Quantity"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "TicketTypeUpdate"
       },
@@ -6954,8 +7059,9 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 20,
-                "minLength": 1
+                "maxLength": 12,
+                "minLength": 2,
+                "pattern": "^[A-Za-z0-9 -]+$"
               },
               {
                 "type": "null"
@@ -6990,6 +7096,7 @@
             "title": "Country"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "TicketUpdate"
       },
@@ -7020,9 +7127,11 @@
         "properties": {
           "username": {
             "type": "string",
-            "maxLength": 50,
+            "maxLength": 30,
             "minLength": 3,
-            "title": "Username"
+            "pattern": "^[A-Za-z0-9_.-]+$",
+            "title": "Username",
+            "description": "3 à 30 caractères : lettres, chiffres, _ . -"
           },
           "email": {
             "type": "string",
@@ -7033,7 +7142,8 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 100
+                "maxLength": 100,
+                "minLength": 1
               },
               {
                 "type": "null"
@@ -7045,7 +7155,8 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 100
+                "maxLength": 100,
+                "minLength": 1
               },
               {
                 "type": "null"
@@ -7056,7 +7167,10 @@
           "avatar_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^https?://[^\\s<>\\\"']+$",
+                "description": "URL http(s)"
               },
               {
                 "type": "null"
@@ -7067,7 +7181,9 @@
           "bio": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 1000,
+                "minLength": 0
               },
               {
                 "type": "null"
@@ -7077,11 +7193,13 @@
           },
           "password": {
             "type": "string",
+            "maxLength": 128,
             "minLength": 8,
             "title": "Password",
-            "description": "8 caractères minimum"
+            "description": "8 à 128 caractères, au moins une lettre et un chiffre"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "username",
@@ -7169,8 +7287,10 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 50,
-                "minLength": 3
+                "maxLength": 30,
+                "minLength": 3,
+                "pattern": "^[A-Za-z0-9_.-]+$",
+                "description": "3 à 30 caractères : lettres, chiffres, _ . -"
               },
               {
                 "type": "null"
@@ -7194,7 +7314,8 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 100
+                "maxLength": 100,
+                "minLength": 1
               },
               {
                 "type": "null"
@@ -7206,7 +7327,8 @@
             "anyOf": [
               {
                 "type": "string",
-                "maxLength": 100
+                "maxLength": 100,
+                "minLength": 1
               },
               {
                 "type": "null"
@@ -7217,7 +7339,10 @@
           "avatar_url": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 2048,
+                "pattern": "^https?://[^\\s<>\\\"']+$",
+                "description": "URL http(s)"
               },
               {
                 "type": "null"
@@ -7228,7 +7353,9 @@
           "bio": {
             "anyOf": [
               {
-                "type": "string"
+                "type": "string",
+                "maxLength": 1000,
+                "minLength": 0
               },
               {
                 "type": "null"
@@ -7240,7 +7367,9 @@
             "anyOf": [
               {
                 "type": "string",
-                "minLength": 8
+                "maxLength": 128,
+                "minLength": 8,
+                "description": "8 à 128 caractères, au moins une lettre et un chiffre"
               },
               {
                 "type": "null"
@@ -7249,6 +7378,7 @@
             "title": "Password"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "title": "UserUpdate"
       },
@@ -7296,13 +7426,16 @@
         "properties": {
           "question_id": {
             "type": "integer",
+            "minimum": 1.0,
             "title": "Question Id"
           },
           "option_id": {
             "type": "integer",
+            "minimum": 1.0,
             "title": "Option Id"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "question_id",
@@ -7346,10 +7479,12 @@
               "$ref": "#/components/schemas/VoteAnswer"
             },
             "type": "array",
+            "maxItems": 50,
             "minItems": 1,
             "title": "Answers"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "answers"

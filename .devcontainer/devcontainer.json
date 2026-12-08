@@ -2,10 +2,10 @@
   "name": "My Social Networks API",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "postCreateCommand": "pip install -r requirements.txt",
-  "postStartCommand": "python -m scripts.seed --reset > /dev/null && nohup python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 > /tmp/api.log 2>&1 &",
+  "postStartCommand": "python -m scripts.seed --reset > /dev/null && nohup python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-server-header > /tmp/api.log 2>&1 &",
   "forwardPorts": [8000],
   "portsAttributes": {
-    "8000": { "label": "API (ouvrir /docs)", "onAutoForward": "openBrowser" }
+    "8000": { "label": "API (ouvrir /docs, HTTPS fourni par Codespaces)", "onAutoForward": "openBrowser" }
   },
   "customizations": {
     "vscode": { "extensions": ["ms-python.python", "Postman.postman-for-vscode"] }

@@ -230,3 +230,6 @@ __pycache__/
 # Base SQLite locale
 *.db
 .env
+
+# Certificat HTTPS local (clé privée : ne jamais publier)
+certs/

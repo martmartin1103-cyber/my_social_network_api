@@ -4,6 +4,8 @@ import tempfile
 # Base de test isolée, avant tout import de l'application
 _tmp_dir = tempfile.mkdtemp()
 os.environ["DATABASE_URL"] = f"sqlite:///{os.path.join(_tmp_dir, 'test.db')}"
+# Les tests enchaînent des centaines de requêtes : limite désactivée (testée à part)
+os.environ["RATE_LIMIT_ENABLED"] = "false"
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -31,11 +33,11 @@ class Api:
     def user(self, name: str) -> int:
         r = self.client.post(
             "/api/v1/users",
-            json={"username": name, "email": f"{name}@example.com", "password": "motdepasse", "first_name": name},
+            json={"username": name, "email": f"{name}@example.com", "password": "motdepasse1", "first_name": name},
         )
         assert r.status_code == 201, r.text
         self.ids[name] = r.json()["id"]
-        r = self.client.post("/api/v1/auth/login", json={"email": f"{name}@example.com", "password": "motdepasse"})
+        r = self.client.post("/api/v1/auth/login", json={"email": f"{name}@example.com", "password": "motdepasse1"})
         assert r.status_code == 200, r.text
         self.tokens[name] = r.json()["access_token"]
         return self.ids[name]

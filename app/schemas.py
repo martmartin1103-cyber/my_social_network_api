@@ -1,21 +1,85 @@
-from datetime import datetime
-from typing import List, Optional
+"""Schémas Pydantic : validation et assainissement des entrées (étape 3), format des sorties.
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+Pydantic est l'équivalent Python de mongoose / validator : chaque champ a un type, une longueur
+et un format. Une donnée qui ne respecte pas le schéma est refusée (422) avec le détail des erreurs.
+"""
+import re
+from datetime import datetime
+from typing import Annotated, List, Optional
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 from app.models import EventRole, EventVisibility, GroupRole, GroupType, InvitationStatus
+
+# ==========================================================================
+# TYPES VALIDÉS RÉUTILISABLES
+# ==========================================================================
+_CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+def _no_control_chars(value: str) -> str:
+    if _CONTROL_CHARS.search(value):
+        raise ValueError("Caractères de contrôle interdits.")
+    return value
+
+
+def _plain_text(value: str) -> str:
+    """Texte court affiché tel quel (nom, titre, lieu...) : pas de balise HTML."""
+    _no_control_chars(value)
+    if "<" in value or ">" in value:
+        raise ValueError("Les caractères < et > sont interdits.")
+    return value
+
+
+def _strong_password(value: str) -> str:
+    if not re.search(r"[A-Za-z]", value) or not re.search(r"\d", value):
+        raise ValueError("Le mot de passe doit contenir au moins une lettre et un chiffre.")
+    return value
+
+
+def PlainStr(max_length: int, min_length: int = 1):
+    return Annotated[str, Field(min_length=min_length, max_length=max_length), AfterValidator(_plain_text)]
+
+
+def LongText(max_length: int = 5000, min_length: int = 0):
+    return Annotated[str, Field(min_length=min_length, max_length=max_length), AfterValidator(_no_control_chars)]
+
+
+Username = Annotated[
+    str,
+    Field(min_length=3, max_length=30, pattern=r"^[A-Za-z0-9_.-]+$",
+          description="3 à 30 caractères : lettres, chiffres, _ . -"),
+]
+# 128 caractères max : un mot de passe géant coûterait cher à hacher (déni de service)
+Password = Annotated[
+    str,
+    Field(min_length=8, max_length=128, description="8 à 128 caractères, au moins une lettre et un chiffre"),
+    AfterValidator(_strong_password),
+]
+UrlStr = Annotated[
+    str,
+    Field(max_length=2048, pattern=r"^https?://[^\s<>\"']+$", description="URL http(s)"),
+]
+Id = Annotated[int, Field(ge=1)]
 
 
 class ORMModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class InputModel(BaseModel):
+    """Base des corps de requête : espaces superflus retirés, champs inconnus refusés
+    (empêche par exemple d'envoyer un `id` ou un `password_hash` non prévu)."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
 # ==========================================================================
 # AUTH
 # ==========================================================================
-class LoginRequest(BaseModel):
+class LoginRequest(InputModel):
     email: EmailStr
-    password: str
+    password: str = Field(..., min_length=1, max_length=128)
 
 
 class TokenResponse(BaseModel):
@@ -27,27 +91,27 @@ class TokenResponse(BaseModel):
 # ==========================================================================
 # UTILISATEURS
 # ==========================================================================
-class UserBase(BaseModel):
-    username: str = Field(..., min_length=3, max_length=50)
+class UserBase(InputModel):
+    username: Username
     email: EmailStr
-    first_name: Optional[str] = Field(None, max_length=100)
-    last_name: Optional[str] = Field(None, max_length=100)
-    avatar_url: Optional[str] = None
-    bio: Optional[str] = None
+    first_name: Optional[PlainStr(100)] = None
+    last_name: Optional[PlainStr(100)] = None
+    avatar_url: Optional[UrlStr] = None
+    bio: Optional[LongText(1000)] = None
 
 
 class UserCreate(UserBase):
-    password: str = Field(..., min_length=8, description="8 caractères minimum")
+    password: Password
 
 
-class UserUpdate(BaseModel):
-    username: Optional[str] = Field(None, min_length=3, max_length=50)
+class UserUpdate(InputModel):
+    username: Optional[Username] = None
     email: Optional[EmailStr] = None
-    first_name: Optional[str] = Field(None, max_length=100)
-    last_name: Optional[str] = Field(None, max_length=100)
-    avatar_url: Optional[str] = None
-    bio: Optional[str] = None
-    password: Optional[str] = Field(None, min_length=8)
+    first_name: Optional[PlainStr(100)] = None
+    last_name: Optional[PlainStr(100)] = None
+    avatar_url: Optional[UrlStr] = None
+    bio: Optional[LongText(1000)] = None
+    password: Optional[Password] = None
 
 
 class UserResponse(ORMModel):
@@ -64,11 +128,11 @@ class UserResponse(ORMModel):
 # ==========================================================================
 # GROUPES
 # ==========================================================================
-class GroupBase(BaseModel):
-    name: str = Field(..., min_length=1, max_length=150)
-    description: Optional[str] = None
-    icon_url: Optional[str] = None
-    cover_photo_url: Optional[str] = None
+class GroupBase(InputModel):
+    name: PlainStr(150)
+    description: Optional[LongText()] = None
+    icon_url: Optional[UrlStr] = None
+    cover_photo_url: Optional[UrlStr] = None
     group_type: GroupType = GroupType.public
     allow_member_posts: bool = True
     allow_member_events: bool = True
@@ -78,27 +142,29 @@ class GroupCreate(GroupBase):
     pass
 
 
-class GroupUpdate(BaseModel):
-    name: Optional[str] = Field(None, min_length=1, max_length=150)
-    description: Optional[str] = None
-    icon_url: Optional[str] = None
-    cover_photo_url: Optional[str] = None
+class GroupUpdate(InputModel):
+    name: Optional[PlainStr(150)] = None
+    description: Optional[LongText()] = None
+    icon_url: Optional[UrlStr] = None
+    cover_photo_url: Optional[UrlStr] = None
     group_type: Optional[GroupType] = None
     allow_member_posts: Optional[bool] = None
     allow_member_events: Optional[bool] = None
 
 
 class GroupResponse(GroupBase, ORMModel):
+    model_config = ConfigDict(from_attributes=True, extra="ignore")
+
     id: int
     created_at: datetime
 
 
-class GroupMemberAdd(BaseModel):
-    user_id: int
+class GroupMemberAdd(InputModel):
+    user_id: Id
     role: GroupRole = GroupRole.member
 
 
-class GroupMemberUpdate(BaseModel):
+class GroupMemberUpdate(InputModel):
     role: GroupRole
 
 
@@ -112,13 +178,13 @@ class GroupMemberResponse(ORMModel):
 # ==========================================================================
 # ÉVÉNEMENTS
 # ==========================================================================
-class EventBase(BaseModel):
-    name: str = Field(..., min_length=1, max_length=200)
-    description: Optional[str] = None
+class EventBase(InputModel):
+    name: PlainStr(200)
+    description: Optional[LongText()] = None
     start_date: datetime
     end_date: datetime
-    location: str = Field(..., min_length=1, max_length=255)
-    cover_photo_url: Optional[str] = None
+    location: PlainStr(255)
+    cover_photo_url: Optional[UrlStr] = None
     visibility: EventVisibility = EventVisibility.public
     has_ticketing: bool = False
     has_shopping_list: bool = False
@@ -126,8 +192,9 @@ class EventBase(BaseModel):
 
 
 class EventCreate(EventBase):
-    organizer_ids: List[int] = Field(default_factory=list, description="Co-organisateurs (en plus du créateur)")
-    participant_ids: List[int] = Field(default_factory=list, description="Personnes invitées")
+    organizer_ids: List[Id] = Field(default_factory=list, max_length=100,
+                                    description="Co-organisateurs (en plus du créateur)")
+    participant_ids: List[Id] = Field(default_factory=list, max_length=1000, description="Personnes invitées")
 
     @model_validator(mode="after")
     def check_rules(self):
@@ -138,13 +205,13 @@ class EventCreate(EventBase):
         return self
 
 
-class EventUpdate(BaseModel):
-    name: Optional[str] = Field(None, min_length=1, max_length=200)
-    description: Optional[str] = None
+class EventUpdate(InputModel):
+    name: Optional[PlainStr(200)] = None
+    description: Optional[LongText()] = None
     start_date: Optional[datetime] = None
     end_date: Optional[datetime] = None
-    location: Optional[str] = Field(None, min_length=1, max_length=255)
-    cover_photo_url: Optional[str] = None
+    location: Optional[PlainStr(255)] = None
+    cover_photo_url: Optional[UrlStr] = None
     visibility: Optional[EventVisibility] = None
     has_ticketing: Optional[bool] = None
     has_shopping_list: Optional[bool] = None
@@ -152,17 +219,19 @@ class EventUpdate(BaseModel):
 
 
 class EventResponse(EventBase, ORMModel):
+    model_config = ConfigDict(from_attributes=True, extra="ignore")
+
     id: int
     group_id: Optional[int] = None
     created_at: datetime
 
 
-class EventParticipantAdd(BaseModel):
-    user_id: int
+class EventParticipantAdd(InputModel):
+    user_id: Id
     role: EventRole = EventRole.participant
 
 
-class EventParticipantUpdate(BaseModel):
+class EventParticipantUpdate(InputModel):
     role: Optional[EventRole] = None
     status: Optional[InvitationStatus] = None
 
@@ -188,10 +257,10 @@ class ShareLinksResponse(BaseModel):
 # ==========================================================================
 # FILS DE DISCUSSION
 # ==========================================================================
-class ThreadCreate(BaseModel):
-    title: str = Field(..., min_length=1, max_length=200)
-    group_id: Optional[int] = None
-    event_id: Optional[int] = None
+class ThreadCreate(InputModel):
+    title: PlainStr(200)
+    group_id: Optional[Id] = None
+    event_id: Optional[Id] = None
 
     @model_validator(mode="after")
     def exactly_one_parent(self):
@@ -200,8 +269,8 @@ class ThreadCreate(BaseModel):
         return self
 
 
-class ThreadTitle(BaseModel):
-    title: str = Field(..., min_length=1, max_length=200)
+class ThreadTitle(InputModel):
+    title: PlainStr(200)
 
 
 class ThreadResponse(ORMModel):
@@ -213,8 +282,8 @@ class ThreadResponse(ORMModel):
     created_at: datetime
 
 
-class ContentIn(BaseModel):
-    content: str = Field(..., min_length=1, max_length=5000)
+class ContentIn(InputModel):
+    content: LongText(5000, min_length=1)
 
 
 class MessageResponse(ORMModel):
@@ -238,14 +307,14 @@ class MessageCommentResponse(ORMModel):
 # ==========================================================================
 # ALBUMS PHOTO
 # ==========================================================================
-class AlbumCreate(BaseModel):
-    title: str = Field(..., min_length=1, max_length=200)
-    description: Optional[str] = None
+class AlbumCreate(InputModel):
+    title: PlainStr(200)
+    description: Optional[LongText()] = None
 
 
-class AlbumUpdate(BaseModel):
-    title: Optional[str] = Field(None, min_length=1, max_length=200)
-    description: Optional[str] = None
+class AlbumUpdate(InputModel):
+    title: Optional[PlainStr(200)] = None
+    description: Optional[LongText()] = None
 
 
 class AlbumResponse(ORMModel):
@@ -257,13 +326,13 @@ class AlbumResponse(ORMModel):
     created_at: datetime
 
 
-class PhotoCreate(BaseModel):
-    url: str = Field(..., min_length=1)
-    caption: Optional[str] = None
+class PhotoCreate(InputModel):
+    url: UrlStr
+    caption: Optional[LongText(1000)] = None
 
 
-class PhotoUpdate(BaseModel):
-    caption: Optional[str] = None
+class PhotoUpdate(InputModel):
+    caption: Optional[LongText(1000)] = None
 
 
 class PhotoResponse(ORMModel):
@@ -287,9 +356,9 @@ class PhotoCommentResponse(ORMModel):
 # ==========================================================================
 # SONDAGES
 # ==========================================================================
-class PollQuestionCreate(BaseModel):
-    text: str = Field(..., min_length=1, max_length=500)
-    options: List[str] = Field(..., min_length=2, description="Au moins 2 réponses possibles")
+class PollQuestionCreate(InputModel):
+    text: PlainStr(500)
+    options: List[PlainStr(200)] = Field(..., min_length=2, max_length=20, description="2 à 20 réponses possibles")
 
     @model_validator(mode="after")
     def unique_options(self):
@@ -302,15 +371,15 @@ class PollQuestionCreate(BaseModel):
         return self
 
 
-class PollCreate(BaseModel):
-    title: str = Field(..., min_length=1, max_length=200)
-    description: Optional[str] = None
-    questions: List[PollQuestionCreate] = Field(..., min_length=1, description="Au moins 1 question")
+class PollCreate(InputModel):
+    title: PlainStr(200)
+    description: Optional[LongText()] = None
+    questions: List[PollQuestionCreate] = Field(..., min_length=1, max_length=50, description="1 à 50 questions")
 
 
-class PollUpdate(BaseModel):
-    title: Optional[str] = Field(None, min_length=1, max_length=200)
-    description: Optional[str] = None
+class PollUpdate(InputModel):
+    title: Optional[PlainStr(200)] = None
+    description: Optional[LongText()] = None
 
 
 class PollOptionResponse(ORMModel):
@@ -334,13 +403,13 @@ class PollResponse(ORMModel):
     questions: List[PollQuestionResponse]
 
 
-class VoteAnswer(BaseModel):
-    question_id: int
-    option_id: int
+class VoteAnswer(InputModel):
+    question_id: Id
+    option_id: Id
 
 
-class VoteSubmit(BaseModel):
-    answers: List[VoteAnswer] = Field(..., min_length=1)
+class VoteSubmit(InputModel):
+    answers: List[VoteAnswer] = Field(..., min_length=1, max_length=50)
 
     @model_validator(mode="after")
     def one_answer_per_question(self):
@@ -379,16 +448,16 @@ class PollResults(BaseModel):
 # ==========================================================================
 # BILLETTERIE
 # ==========================================================================
-class TicketTypeCreate(BaseModel):
-    name: str = Field(..., min_length=1, max_length=100)
-    price: float = Field(..., ge=0, description="Montant en euros")
-    quantity: int = Field(..., ge=1, description="Nombre de billets disponibles")
+class TicketTypeCreate(InputModel):
+    name: PlainStr(100)
+    price: float = Field(..., ge=0, le=100_000, description="Montant en euros")
+    quantity: int = Field(..., ge=1, le=1_000_000, description="Nombre de billets disponibles")
 
 
-class TicketTypeUpdate(BaseModel):
-    name: Optional[str] = Field(None, min_length=1, max_length=100)
-    price: Optional[float] = Field(None, ge=0)
-    quantity: Optional[int] = Field(None, ge=0)
+class TicketTypeUpdate(InputModel):
+    name: Optional[PlainStr(100)] = None
+    price: Optional[float] = Field(None, ge=0, le=100_000)
+    quantity: Optional[int] = Field(None, ge=0, le=1_000_000)
 
 
 class TicketTypeResponse(ORMModel):
@@ -401,27 +470,27 @@ class TicketTypeResponse(ORMModel):
     remaining: int = 0
 
 
-class BuyerInfo(BaseModel):
-    first_name: str = Field(..., min_length=1, max_length=100)
-    last_name: str = Field(..., min_length=1, max_length=100)
+class BuyerInfo(InputModel):
+    first_name: PlainStr(100)
+    last_name: PlainStr(100)
     email: EmailStr
-    address_line: str = Field(..., min_length=1, max_length=255, description="Numéro et rue")
-    postal_code: str = Field(..., min_length=1, max_length=20)
-    city: str = Field(..., min_length=1, max_length=100)
-    country: str = Field(..., min_length=1, max_length=100)
+    address_line: PlainStr(255) = Field(..., description="Numéro et rue")
+    postal_code: Annotated[str, Field(min_length=2, max_length=12, pattern=r"^[A-Za-z0-9 -]+$")]
+    city: PlainStr(100)
+    country: PlainStr(100)
 
 
 class TicketPurchase(BuyerInfo):
-    ticket_type_id: int
+    ticket_type_id: Id
 
 
-class TicketUpdate(BaseModel):
-    first_name: Optional[str] = Field(None, min_length=1, max_length=100)
-    last_name: Optional[str] = Field(None, min_length=1, max_length=100)
-    address_line: Optional[str] = Field(None, min_length=1, max_length=255)
-    postal_code: Optional[str] = Field(None, min_length=1, max_length=20)
-    city: Optional[str] = Field(None, min_length=1, max_length=100)
-    country: Optional[str] = Field(None, min_length=1, max_length=100)
+class TicketUpdate(InputModel):
+    first_name: Optional[PlainStr(100)] = None
+    last_name: Optional[PlainStr(100)] = None
+    address_line: Optional[PlainStr(255)] = None
+    postal_code: Optional[Annotated[str, Field(min_length=2, max_length=12, pattern=r"^[A-Za-z0-9 -]+$")]] = None
+    city: Optional[PlainStr(100)] = None
+    country: Optional[PlainStr(100)] = None
 
 
 class TicketResponse(ORMModel):
@@ -441,15 +510,15 @@ class TicketResponse(ORMModel):
 # ==========================================================================
 # SHOPPING LIST
 # ==========================================================================
-class ShoppingItemCreate(BaseModel):
-    name: str = Field(..., min_length=1, max_length=150)
-    quantity: int = Field(1, ge=1)
+class ShoppingItemCreate(InputModel):
+    name: PlainStr(150)
+    quantity: int = Field(1, ge=1, le=10_000)
     arrival_time: datetime = Field(..., description="Heure d'arrivée à l'événement")
 
 
-class ShoppingItemUpdate(BaseModel):
-    name: Optional[str] = Field(None, min_length=1, max_length=150)
-    quantity: Optional[int] = Field(None, ge=1)
+class ShoppingItemUpdate(InputModel):
+    name: Optional[PlainStr(150)] = None
+    quantity: Optional[int] = Field(None, ge=1, le=10_000)
     arrival_time: Optional[datetime] = None
 
 
@@ -466,20 +535,20 @@ class ShoppingItemResponse(ORMModel):
 # ==========================================================================
 # COVOITURAGE
 # ==========================================================================
-class CarpoolCreate(BaseModel):
-    departure_location: str = Field(..., min_length=1, max_length=255)
+class CarpoolCreate(InputModel):
+    departure_location: PlainStr(255)
     departure_time: datetime
-    price: float = Field(0, ge=0)
+    price: float = Field(0, ge=0, le=10_000)
     seats: int = Field(..., ge=1, le=8)
-    max_detour_minutes: int = Field(0, ge=0, description="Temps maximum d'écart accepté, en minutes")
+    max_detour_minutes: int = Field(0, ge=0, le=24 * 60, description="Temps maximum d'écart accepté, en minutes")
 
 
-class CarpoolUpdate(BaseModel):
-    departure_location: Optional[str] = Field(None, min_length=1, max_length=255)
+class CarpoolUpdate(InputModel):
+    departure_location: Optional[PlainStr(255)] = None
     departure_time: Optional[datetime] = None
-    price: Optional[float] = Field(None, ge=0)
+    price: Optional[float] = Field(None, ge=0, le=10_000)
     seats: Optional[int] = Field(None, ge=1, le=8)
-    max_detour_minutes: Optional[int] = Field(None, ge=0)
+    max_detour_minutes: Optional[int] = Field(None, ge=0, le=24 * 60)
 
 
 class CarpoolResponse(ORMModel):

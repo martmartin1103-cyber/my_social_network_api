@@ -22,11 +22,12 @@ python -m scripts.seed --reset > /dev/null
 cat <<'EOF'
 
 ============================================================
- API lancée : http://127.0.0.1:8000/docs
+ API lancée en HTTPS : https://127.0.0.1:8443/docs
+ (certificat auto-signé : accepter l'avertissement du navigateur)
  Comptes : alice@example.com / bob@example.com / carol@example.com
  Mot de passe : motdepasse123
  Ctrl+C pour arrêter
 ============================================================
 
 EOF
-exec python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+exec python -m scripts.serve --host 127.0.0.1 --port 8443

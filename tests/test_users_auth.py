@@ -12,12 +12,12 @@ def test_signup_login_me(api):
 
 def test_email_unique(api):
     api.user("alice")
-    r = api.post("/users", json={"username": "other", "email": "ALICE@example.com", "password": "motdepasse"})
+    r = api.post("/users", json={"username": "other", "email": "ALICE@example.com", "password": "motdepasse1"})
     assert r.status_code == 409
 
 
 def test_invalid_email_and_short_password(api):
-    assert api.post("/users", json={"username": "bob", "email": "pas-un-email", "password": "motdepasse"}).status_code == 422
+    assert api.post("/users", json={"username": "bob", "email": "pas-un-email", "password": "motdepasse1"}).status_code == 422
     assert api.post("/users", json={"username": "bob", "email": "b@example.com", "password": "court"}).status_code == 422
 
 
@@ -61,7 +61,7 @@ def test_search_update_delete(api):
 def test_pagination(api):
     api.user("alice")
     for i in range(5):
-        r = api.post("/users", json={"username": f"user{i}", "email": f"u{i}@example.com", "password": "motdepasse"})
+        r = api.post("/users", json={"username": f"user{i}", "email": f"u{i}@example.com", "password": "motdepasse1"})
         assert r.status_code == 201
     r = api.get("/users", "alice", params={"skip": 2, "limit": 2})
     assert len(r.json()) == 2

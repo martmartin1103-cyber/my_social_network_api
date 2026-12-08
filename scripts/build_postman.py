@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 # Base temporaire : la génération ne touche pas à la base locale
 os.environ["DATABASE_URL"] = f"sqlite:///{Path(tempfile.mkdtemp()) / 'postman.db'}"
+os.environ.setdefault("RATE_LIMIT_ENABLED", "false")  # le scénario dépasse 100 requêtes
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -55,19 +56,27 @@ FOLDER_DESCRIPTIONS = {
     "codes d'erreur.",
 }
 
-COLLECTION_DESCRIPTION = """# My Social Networks API — v2.0.0
+COLLECTION_DESCRIPTION = """# My Social Networks API — v2.1.0
 
 API REST de réseau social : utilisateurs, groupes, événements, fils de discussion, albums photo,
 sondages, billetterie, shopping list et covoiturage.
 
 ## Démarrage
-1. Lancer l'API : `uvicorn app.main:app --reload` (base vide conseillée).
-2. Vérifier la variable de collection `baseUrl` (par défaut `http://127.0.0.1:8000`).
+1. Lancer l'API en HTTPS : `python -m scripts.serve` (base vide conseillée).
+2. Vérifier la variable de collection `baseUrl` (par défaut `https://127.0.0.1:8443`).
+   Certificat auto-signé : dans Postman, *Settings → General → SSL certificate verification* sur OFF
+   (ou ajouter `certs/cert.pem` dans *Settings → Certificates → CA certificates*).
 3. Exécuter la collection **dans l'ordre** avec le *Collection Runner* : les requêtes enregistrent
    automatiquement les identifiants (`group_id`, `event_id`…) et les jetons (`token_alice`…).
 
+## Sécurité
+* HTTPS, en-têtes de sécurité (équivalent Helmet) et CORS limité aux origines autorisées.
+* Rate limiting : 100 requêtes / heure par utilisateur (ou par IP sans jeton), 5 connexions / minute
+  par IP. Au-delà : `429` avec `Retry-After`. La collection tient en un lancement par heure.
+* Entrées validées : champ inconnu, format ou longueur invalide → `422` avec la liste des erreurs.
+
 ## Authentification
-`POST /api/v1/auth/login` renvoie un jeton JWT à envoyer dans l'en-tête
+`POST /api/v1/auth/login` renvoie un jeton JWT (valable 60 minutes) à envoyer dans l'en-tête
 `Authorization: Bearer <jeton>`. Seules l'inscription, la connexion, la consultation des billets
 d'un événement public et l'achat de billets sont accessibles sans jeton.
 
@@ -82,9 +91,13 @@ d'un événement public et l'achat de billets sont accessibles sans jeton.
 | 403 | Action non autorisée pour cet utilisateur |
 | 404 | Ressource introuvable (ou invisible : groupe secret, événement privé) |
 | 409 | Conflit / doublon (email, vote, billet, article) |
-| 422 | Données invalides (format, champ manquant, dates incohérentes) |
+| 413 | Corps de requête trop volumineux (> 1 Mo) |
+| 422 | Données invalides (format, champ manquant ou inconnu, dates incohérentes) |
+| 429 | Trop de requêtes (rate limiting) |
+| 500 | Erreur interne (aucun détail technique renvoyé, seulement un `error_id`) |
 
-Les erreurs ont la forme `{"detail": "message"}`.
+Les erreurs ont la forme `{"detail": "message"}`. Les erreurs de validation (422) ajoutent la liste
+`errors` : `[{"field": "password", "message": "...", "type": "..."}]`.
 """
 
 
@@ -213,7 +226,7 @@ def build_collection(results) -> dict:
             "schema": SCHEMA,
             "version": app.version,
         },
-        "variable": [{"key": "baseUrl", "value": "http://127.0.0.1:8000", "type": "string"}]
+        "variable": [{"key": "baseUrl", "value": "https://127.0.0.1:8443", "type": "string"}]
         + [{"key": v, "value": "", "type": "string"} for v in variables],
         "item": [
             {"name": name, "description": FOLDER_DESCRIPTIONS.get(name, ""), "item": items}
@@ -233,13 +246,13 @@ def build_markdown() -> str:
             by_tag.setdefault(tag, []).append((path, method.upper(), auth, success, op.get("summary", "")))
 
     out = [
-        "# Documentation des endpoints — My Social Networks API v2.0.0",
+        "# Documentation des endpoints — My Social Networks API v2.1.0",
         "",
         "> Fichier généré par `python -m scripts.build_postman` à partir du code (OpenAPI).",
-        "> Documentation interactive : `http://127.0.0.1:8000/docs` (Swagger) ou `/redoc`.",
+        "> Documentation interactive : `https://127.0.0.1:8443/docs` (Swagger) ou `/redoc`.",
         "> Exemples de requêtes et de réponses : collection Postman `docs/postman/`.",
         "",
-        "Base URL : `http://127.0.0.1:8000` — 🔒 = en-tête `Authorization: Bearer <jeton>` requis.",
+        "Base URL : `https://127.0.0.1:8443` — 🔒 = en-tête `Authorization: Bearer <jeton>` requis.",
         "",
         "## Codes de retour" + COLLECTION_DESCRIPTION.split("## Codes de retour", 1)[1],
     ]

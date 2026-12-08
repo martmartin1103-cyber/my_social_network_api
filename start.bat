@@ -26,12 +26,13 @@ python -m scripts.seed --reset >nul || (echo [ERREUR] seed & pause & exit /b 1)
 
 echo.
 echo ============================================================
-echo  API lancee : http://127.0.0.1:8000/docs
+echo  API lancee en HTTPS : https://127.0.0.1:8443/docs
+echo  (certificat auto-signe : accepter l'avertissement du navigateur)
 echo  Comptes : alice@example.com / bob@example.com / carol@example.com
 echo  Mot de passe : motdepasse123
 echo  Ctrl+C pour arreter
 echo ============================================================
 echo.
-start "" http://127.0.0.1:8000/docs
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+start "" https://127.0.0.1:8443/docs
+python -m scripts.serve --host 127.0.0.1 --port 8443
 pause
