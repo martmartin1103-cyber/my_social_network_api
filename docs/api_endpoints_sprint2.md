@@ -1,3 +1,5 @@
+> ℹ️ Document de conception historique. Les URL et règles **implémentées** sont dans [`API.md`](API.md) et la collection Postman (`postman/`).
+
 # Documentation API — Suite des fonctionnalités (Recherche, Discussions, Médias, Sondages, Billetterie)
 
 **Base URL :** `/api/v1` (ex: `http://127.0.0.1:8000/api/v1`)
