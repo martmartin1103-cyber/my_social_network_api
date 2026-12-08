@@ -6,12 +6,40 @@ TP sur la refonte des API d'un réseau social (type Facebook) visant à amélior
 
 | Support | Emplacement |
 | --- | --- |
-| **Documentation Postman publiée** | https://www.postman.com/martmartin1103-cyber-2264768/martin-s-workspace/documentation/24w3lk4/my-social-networks-api)|
+| **Documentation Postman publiée** | <https://www.postman.com/martmartin1103-cyber-2264768/martin-s-workspace/documentation/24w3lk4/my-social-networks-api> |
 | Collection Postman (132 requêtes avec exemples de réponses) | [`docs/postman/My_Social_Networks_API.postman_collection.json`](docs/postman/My_Social_Networks_API.postman_collection.json) |
 | Liste des endpoints (URL, authentification, codes) | [`docs/API.md`](docs/API.md) |
 | Spécification OpenAPI | [`docs/openapi.json`](docs/openapi.json) |
 | Documentation interactive (API lancée) | Swagger : <http://127.0.0.1:8000/docs> · ReDoc : <http://127.0.0.1:8000/redoc> |
 | Backlog et suivi | [`docs/BACKLOG.md`](docs/BACKLOG.md) |
+
+## 🚀 Démarrage rapide
+
+**Windows** : double-cliquer sur **`start.bat`**.
+**macOS / Linux** : lancer `./start.sh` dans un terminal.
+
+Le script installe tout, charge des données de démo, démarre l'API et ouvre <http://127.0.0.1:8000/docs>.
+Seul prérequis : [Python 3.11 ou plus récent](https://www.python.org/downloads/). Sous Windows, cocher **« Add python.exe to PATH »** pendant l'installation.
+
+**Sans rien installer** : sur GitHub, bouton **Code → Codespaces → Create codespace on main**. L'API démarre toute seule et la page `/docs` s'ouvre dans le navigateur.
+
+Comptes de démo (mot de passe `motdepasse123`) : `alice@example.com`, `bob@example.com`, `carol@example.com`.
+
+### Tester dans le navigateur (Swagger)
+1. Ouvrir <http://127.0.0.1:8000/docs>.
+2. `POST /api/v1/auth/login` → **Try it out** → `{"email": "alice@example.com", "password": "motdepasse123"}` → **Execute**.
+3. Copier `access_token`, cliquer sur **Authorize** 🔓 en haut de la page, coller le jeton, valider.
+4. Toutes les routes sont maintenant testables avec **Try it out**.
+
+### Dépannage
+| Problème | Solution |
+| --- | --- |
+| `python` n'est pas reconnu | Installer Python en cochant « Add python.exe to PATH », puis rouvrir le terminal |
+| `Address already in use` / port 8000 occupé | Fermer l'autre fenêtre de l'API, ou lancer `python -m uvicorn app.main:app --port 8001` |
+| Postman : *Could not send request* | L'API doit être lancée sur votre machine. Avec Postman **dans le navigateur**, installer le *Postman Desktop Agent* (ou utiliser l'application Postman Desktop) : le site web ne peut pas joindre `127.0.0.1` |
+| Postman : erreurs 401 | Lancer la collection **en entier et dans l'ordre** (Run collection) : les connexions enregistrent les jetons |
+| Postman : erreurs 409 au 2ᵉ lancement | La collection crée des comptes : repartir d'une base vide (`python -m scripts.seed --reset` puis relancer l'API, ou supprimer `social_network.db`) |
+| Erreur de base de données après une mise à jour | Supprimer `social_network.db` puis relancer |
 
 ## Fonctionnalités principales
 * **Utilisateurs** : gestion complète (CRUDS) avec unicité de l'email, authentification par jeton JWT.

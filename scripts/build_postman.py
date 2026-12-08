@@ -160,10 +160,24 @@ def build_item(step, response, index) -> dict:
         request["header"].append({"key": "Content-Type", "value": "application/json"})
         request["body"] = {"mode": "raw", "raw": raw_body(step.body), "options": {"raw": {"language": "json"}}}
 
-    script = [f'pm.test("Statut {status}", function () {{', f"    pm.response.to.have.status({status});", "});"]
+    if step.also_ok:
+        codes = [status, *step.also_ok]
+        script = [
+            f'pm.test("Statut {" ou ".join(map(str, codes))}", function () {{',
+            f"    pm.expect(pm.response.code).to.be.oneOf({codes});",
+            "});",
+        ]
+        lines.append(f"(**{' / '.join(map(str, step.also_ok))}** accepté : le compte existe déjà, par exemple après `scripts.seed`.)")
+        request["description"] = "\n\n".join(lines)
+    else:
+        script = [f'pm.test("Statut {status}", function () {{', f"    pm.response.to.have.status({status});", "});"]
     if step.save:
+        if step.also_ok:
+            script.append("if (pm.response.code < 300) {")
         script.append("const json = pm.response.json();")
         script += [f'pm.collectionVariables.set("{var}", {js_accessor(path)});' for var, path in step.save.items()]
+        if step.also_ok:
+            script.append("}")
 
     example_body = json.dumps(response.json(), ensure_ascii=False, indent=2) if response.content else ""
     example = {
