@@ -26,6 +26,7 @@ class Step:
     as_user: Optional[str] = None  # "alice", "bob", "carol" ou None (sans jeton)
     save: dict[str, str] = field(default_factory=dict)  # variable -> chemin dans la réponse (ex: "questions.0.id")
     expect: Optional[int] = None  # code attendu (sinon 200/201/204 selon la méthode)
+    also_ok: tuple[int, ...] = ()  # autres codes acceptés (ex : 409 si le compte existe déjà)
     description: str = ""
 
 
@@ -56,26 +57,26 @@ STEPS: list[Step] = [
     S("Système", "Health check", "GET", "/api/health"),
     # ------------------------------------------------------------------ Auth & utilisateurs
     S("Utilisateurs & Auth", "Créer un compte (Alice)", "POST", f"{V1}/users",
-      user_body("alice", "Alice", "Durand", "Organisatrice de sorties"), save={"alice_id": "id"}),
+      user_body("alice", "Alice", "Durand", "Organisatrice de sorties"), also_ok=(409,)),
     S("Utilisateurs & Auth", "Créer un compte (Bob)", "POST", f"{V1}/users",
-      user_body("bob", "Bob", "Lefebvre", "Amateur de randonnée"), save={"bob_id": "id"}),
+      user_body("bob", "Bob", "Lefebvre", "Amateur de randonnée"), also_ok=(409,)),
     S("Utilisateurs & Auth", "Créer un compte (Carol)", "POST", f"{V1}/users",
-      user_body("carol", "Carol", "Petit", "Photographe"), save={"carol_id": "id"}),
+      user_body("carol", "Carol", "Petit", "Photographe"), also_ok=(409,)),
     S("Utilisateurs & Auth", "Se connecter (Alice)", "POST", f"{V1}/auth/login",
-      {"email": "alice@example.com", "password": "motdepasse123"}, save={"token_alice": "access_token"}),
+      {"email": "alice@example.com", "password": "motdepasse123"}, save={"token_alice": "access_token", "alice_id": "user_id"}),
     S("Utilisateurs & Auth", "Se connecter (Bob)", "POST", f"{V1}/auth/login",
-      {"email": "bob@example.com", "password": "motdepasse123"}, save={"token_bob": "access_token"}),
+      {"email": "bob@example.com", "password": "motdepasse123"}, save={"token_bob": "access_token", "bob_id": "user_id"}),
     S("Utilisateurs & Auth", "Se connecter (Carol)", "POST", f"{V1}/auth/login",
-      {"email": "carol@example.com", "password": "motdepasse123"}, save={"token_carol": "access_token"}),
+      {"email": "carol@example.com", "password": "motdepasse123"}, save={"token_carol": "access_token", "carol_id": "user_id"}),
     S("Utilisateurs & Auth", "Mon profil", "GET", f"{V1}/auth/me", as_user="alice"),
     S("Utilisateurs & Auth", "Rechercher des utilisateurs", "GET", f"{V1}/users?q=bo", as_user="alice"),
     S("Utilisateurs & Auth", "Détail d'un utilisateur", "GET", f"{V1}/users/{{{{bob_id}}}}", as_user="alice"),
     S("Utilisateurs & Auth", "Modifier son profil", "PUT", f"{V1}/users/{{{{alice_id}}}}",
       {"bio": "Organisatrice de sorties en montagne"}, as_user="alice"),
     S("Utilisateurs & Auth", "Créer un compte temporaire", "POST", f"{V1}/users",
-      user_body("temp_user", "Temp", "User", ""), save={"temp_user_id": "id"}),
+      user_body("temp_user", "Temp", "User", ""), also_ok=(409,)),
     S("Utilisateurs & Auth", "Connexion du compte temporaire", "POST", f"{V1}/auth/login",
-      {"email": "temp_user@example.com", "password": "motdepasse123"}, save={"token_temp": "access_token"}),
+      {"email": "temp_user@example.com", "password": "motdepasse123"}, save={"token_temp": "access_token", "temp_user_id": "user_id"}),
     S("Utilisateurs & Auth", "Supprimer son compte", "DELETE", f"{V1}/users/{{{{temp_user_id}}}}", as_user="temp"),
     # ------------------------------------------------------------------ Groupes
     S("Groupes", "Créer un groupe", "POST", f"{V1}/groups",
@@ -379,7 +380,7 @@ def run(client, steps: list[Step] = STEPS, verbose: bool = False) -> list[tuple[
         url = resolve(step.path, variables)
         body = resolve(step.body, variables) if step.body is not None else None
         response = client.request(step.method, url, json=body, headers=headers)
-        if response.status_code != expected_status(step):
+        if response.status_code not in (expected_status(step), *step.also_ok):
             raise RuntimeError(
                 f"[{step.folder}] {step.name} : {step.method} {url} -> {response.status_code} "
                 f"(attendu {expected_status(step)})\n{response.text}"
@@ -387,7 +388,7 @@ def run(client, steps: list[Step] = STEPS, verbose: bool = False) -> list[tuple[
         if verbose:
             print(f"  {response.status_code}  {step.method:6} {url}")
         payload = response.json() if response.content else None
-        for var, path in step.save.items():
+        for var, path in (step.save.items() if response.status_code < 300 else ()):
             variables[var] = extract(payload, path)
         results.append((step, response))
     return results

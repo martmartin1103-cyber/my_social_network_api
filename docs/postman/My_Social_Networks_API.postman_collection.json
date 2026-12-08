@@ -12,22 +12,12 @@
       "type": "string"
     },
     {
-      "key": "alice_id",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "bob_id",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "carol_id",
-      "value": "",
-      "type": "string"
-    },
-    {
       "key": "token_alice",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "alice_id",
       "value": "",
       "type": "string"
     },
@@ -37,17 +27,27 @@
       "type": "string"
     },
     {
+      "key": "bob_id",
+      "value": "",
+      "type": "string"
+    },
+    {
       "key": "token_carol",
       "value": "",
       "type": "string"
     },
     {
-      "key": "temp_user_id",
+      "key": "carol_id",
       "value": "",
       "type": "string"
     },
     {
       "key": "token_temp",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "temp_user_id",
       "value": "",
       "type": "string"
     },
@@ -312,11 +312,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Statut 201\", function () {",
-                  "    pm.response.to.have.status(201);",
-                  "});",
-                  "const json = pm.response.json();",
-                  "pm.collectionVariables.set(\"alice_id\", json.id);"
+                  "pm.test(\"Statut 201 ou 409\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+                  "});"
                 ]
               }
             }
@@ -340,7 +338,7 @@
                 "users"
               ]
             },
-            "description": "**Créer un compte**\n\nInscription publique. L'email est unique (409 sinon).\n\n`POST /api/v1/users`\n\nAuthentification : aucune\n\nRéponse attendue : **201**",
+            "description": "**Créer un compte**\n\nInscription publique. L'email est unique (409 sinon).\n\n`POST /api/v1/users`\n\nAuthentification : aucune\n\nRéponse attendue : **201**\n\n(**409** accepté : le compte existe déjà, par exemple après `scripts.seed`.)",
             "auth": {
               "type": "noauth"
             },
@@ -398,7 +396,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"username\": \"alice\",\n  \"email\": \"alice@example.com\",\n  \"first_name\": \"Alice\",\n  \"last_name\": \"Durand\",\n  \"avatar_url\": null,\n  \"bio\": \"Organisatrice de sorties\",\n  \"created_at\": \"2026-12-08T09:41:11\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"username\": \"alice\",\n  \"email\": \"alice@example.com\",\n  \"first_name\": \"Alice\",\n  \"last_name\": \"Durand\",\n  \"avatar_url\": null,\n  \"bio\": \"Organisatrice de sorties\",\n  \"created_at\": \"2026-12-08T13:18:21\"\n}"
             }
           ]
         },
@@ -410,11 +408,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Statut 201\", function () {",
-                  "    pm.response.to.have.status(201);",
-                  "});",
-                  "const json = pm.response.json();",
-                  "pm.collectionVariables.set(\"bob_id\", json.id);"
+                  "pm.test(\"Statut 201 ou 409\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+                  "});"
                 ]
               }
             }
@@ -438,7 +434,7 @@
                 "users"
               ]
             },
-            "description": "**Créer un compte**\n\nInscription publique. L'email est unique (409 sinon).\n\n`POST /api/v1/users`\n\nAuthentification : aucune\n\nRéponse attendue : **201**",
+            "description": "**Créer un compte**\n\nInscription publique. L'email est unique (409 sinon).\n\n`POST /api/v1/users`\n\nAuthentification : aucune\n\nRéponse attendue : **201**\n\n(**409** accepté : le compte existe déjà, par exemple après `scripts.seed`.)",
             "auth": {
               "type": "noauth"
             },
@@ -496,7 +492,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"username\": \"bob\",\n  \"email\": \"bob@example.com\",\n  \"first_name\": \"Bob\",\n  \"last_name\": \"Lefebvre\",\n  \"avatar_url\": null,\n  \"bio\": \"Amateur de randonnée\",\n  \"created_at\": \"2026-12-08T09:41:11\"\n}"
+              "body": "{\n  \"id\": 2,\n  \"username\": \"bob\",\n  \"email\": \"bob@example.com\",\n  \"first_name\": \"Bob\",\n  \"last_name\": \"Lefebvre\",\n  \"avatar_url\": null,\n  \"bio\": \"Amateur de randonnée\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -508,11 +504,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Statut 201\", function () {",
-                  "    pm.response.to.have.status(201);",
-                  "});",
-                  "const json = pm.response.json();",
-                  "pm.collectionVariables.set(\"carol_id\", json.id);"
+                  "pm.test(\"Statut 201 ou 409\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+                  "});"
                 ]
               }
             }
@@ -536,7 +530,7 @@
                 "users"
               ]
             },
-            "description": "**Créer un compte**\n\nInscription publique. L'email est unique (409 sinon).\n\n`POST /api/v1/users`\n\nAuthentification : aucune\n\nRéponse attendue : **201**",
+            "description": "**Créer un compte**\n\nInscription publique. L'email est unique (409 sinon).\n\n`POST /api/v1/users`\n\nAuthentification : aucune\n\nRéponse attendue : **201**\n\n(**409** accepté : le compte existe déjà, par exemple après `scripts.seed`.)",
             "auth": {
               "type": "noauth"
             },
@@ -594,7 +588,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 3,\n  \"username\": \"carol\",\n  \"email\": \"carol@example.com\",\n  \"first_name\": \"Carol\",\n  \"last_name\": \"Petit\",\n  \"avatar_url\": null,\n  \"bio\": \"Photographe\",\n  \"created_at\": \"2026-12-08T09:41:11\"\n}"
+              "body": "{\n  \"id\": 3,\n  \"username\": \"carol\",\n  \"email\": \"carol@example.com\",\n  \"first_name\": \"Carol\",\n  \"last_name\": \"Petit\",\n  \"avatar_url\": null,\n  \"bio\": \"Photographe\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -610,7 +604,8 @@
                   "    pm.response.to.have.status(200);",
                   "});",
                   "const json = pm.response.json();",
-                  "pm.collectionVariables.set(\"token_alice\", json.access_token);"
+                  "pm.collectionVariables.set(\"token_alice\", json.access_token);",
+                  "pm.collectionVariables.set(\"alice_id\", json.user_id);"
                 ]
               }
             }
@@ -694,7 +689,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzk2ODA5MjcxfQ.oYeLfX0JO1yxhPI4NWfdkRk0CHezVEaZpbTYg0SP7Rc\",\n  \"token_type\": \"bearer\",\n  \"user_id\": 1\n}"
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwiZXhwIjoxNzk2ODIyMzAyfQ.MGdNfW_yhhPrbRmQhxHpoWSDtmOPffe4k46EPN12I6w\",\n  \"token_type\": \"bearer\",\n  \"user_id\": 1\n}"
             }
           ]
         },
@@ -710,7 +705,8 @@
                   "    pm.response.to.have.status(200);",
                   "});",
                   "const json = pm.response.json();",
-                  "pm.collectionVariables.set(\"token_bob\", json.access_token);"
+                  "pm.collectionVariables.set(\"token_bob\", json.access_token);",
+                  "pm.collectionVariables.set(\"bob_id\", json.user_id);"
                 ]
               }
             }
@@ -794,7 +790,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwiZXhwIjoxNzk2ODA5MjcxfQ.CwfZSByyCaAXI6pt-s-LYMDiNpgwcTLUp8v0ie2CU4U\",\n  \"token_type\": \"bearer\",\n  \"user_id\": 2\n}"
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwiZXhwIjoxNzk2ODIyMzAyfQ.jNbl0ehqj2ukYbLQd3zxczNMvo-6KqV3FXgdDOTaNxY\",\n  \"token_type\": \"bearer\",\n  \"user_id\": 2\n}"
             }
           ]
         },
@@ -810,7 +806,8 @@
                   "    pm.response.to.have.status(200);",
                   "});",
                   "const json = pm.response.json();",
-                  "pm.collectionVariables.set(\"token_carol\", json.access_token);"
+                  "pm.collectionVariables.set(\"token_carol\", json.access_token);",
+                  "pm.collectionVariables.set(\"carol_id\", json.user_id);"
                 ]
               }
             }
@@ -894,7 +891,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwiZXhwIjoxNzk2ODA5MjcxfQ.EH-jI5ecJtO2gllganw1mVzqLSQa524nUScce_Kpc8M\",\n  \"token_type\": \"bearer\",\n  \"user_id\": 3\n}"
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwiZXhwIjoxNzk2ODIyMzAyfQ.uI0VDdL58ydIgdfOxMYDhapnz-xrCbqcSJkpqGkD5L4\",\n  \"token_type\": \"bearer\",\n  \"user_id\": 3\n}"
             }
           ]
         },
@@ -978,7 +975,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"username\": \"alice\",\n  \"email\": \"alice@example.com\",\n  \"first_name\": \"Alice\",\n  \"last_name\": \"Durand\",\n  \"avatar_url\": null,\n  \"bio\": \"Organisatrice de sorties\",\n  \"created_at\": \"2026-12-08T09:41:11\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"username\": \"alice\",\n  \"email\": \"alice@example.com\",\n  \"first_name\": \"Alice\",\n  \"last_name\": \"Durand\",\n  \"avatar_url\": null,\n  \"bio\": \"Organisatrice de sorties\",\n  \"created_at\": \"2026-12-08T13:18:21\"\n}"
             }
           ]
         },
@@ -1072,7 +1069,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 2,\n    \"username\": \"bob\",\n    \"email\": \"bob@example.com\",\n    \"first_name\": \"Bob\",\n    \"last_name\": \"Lefebvre\",\n    \"avatar_url\": null,\n    \"bio\": \"Amateur de randonnée\",\n    \"created_at\": \"2026-12-08T09:41:11\"\n  }\n]"
+              "body": "[\n  {\n    \"id\": 2,\n    \"username\": \"bob\",\n    \"email\": \"bob@example.com\",\n    \"first_name\": \"Bob\",\n    \"last_name\": \"Lefebvre\",\n    \"avatar_url\": null,\n    \"bio\": \"Amateur de randonnée\",\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -1156,7 +1153,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"username\": \"bob\",\n  \"email\": \"bob@example.com\",\n  \"first_name\": \"Bob\",\n  \"last_name\": \"Lefebvre\",\n  \"avatar_url\": null,\n  \"bio\": \"Amateur de randonnée\",\n  \"created_at\": \"2026-12-08T09:41:11\"\n}"
+              "body": "{\n  \"id\": 2,\n  \"username\": \"bob\",\n  \"email\": \"bob@example.com\",\n  \"first_name\": \"Bob\",\n  \"last_name\": \"Lefebvre\",\n  \"avatar_url\": null,\n  \"bio\": \"Amateur de randonnée\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -1268,7 +1265,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"username\": \"alice\",\n  \"email\": \"alice@example.com\",\n  \"first_name\": \"Alice\",\n  \"last_name\": \"Durand\",\n  \"avatar_url\": null,\n  \"bio\": \"Organisatrice de sorties en montagne\",\n  \"created_at\": \"2026-12-08T09:41:11\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"username\": \"alice\",\n  \"email\": \"alice@example.com\",\n  \"first_name\": \"Alice\",\n  \"last_name\": \"Durand\",\n  \"avatar_url\": null,\n  \"bio\": \"Organisatrice de sorties en montagne\",\n  \"created_at\": \"2026-12-08T13:18:21\"\n}"
             }
           ]
         },
@@ -1280,11 +1277,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Statut 201\", function () {",
-                  "    pm.response.to.have.status(201);",
-                  "});",
-                  "const json = pm.response.json();",
-                  "pm.collectionVariables.set(\"temp_user_id\", json.id);"
+                  "pm.test(\"Statut 201 ou 409\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([201, 409]);",
+                  "});"
                 ]
               }
             }
@@ -1308,7 +1303,7 @@
                 "users"
               ]
             },
-            "description": "**Créer un compte**\n\nInscription publique. L'email est unique (409 sinon).\n\n`POST /api/v1/users`\n\nAuthentification : aucune\n\nRéponse attendue : **201**",
+            "description": "**Créer un compte**\n\nInscription publique. L'email est unique (409 sinon).\n\n`POST /api/v1/users`\n\nAuthentification : aucune\n\nRéponse attendue : **201**\n\n(**409** accepté : le compte existe déjà, par exemple après `scripts.seed`.)",
             "auth": {
               "type": "noauth"
             },
@@ -1366,7 +1361,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 4,\n  \"username\": \"temp_user\",\n  \"email\": \"temp_user@example.com\",\n  \"first_name\": \"Temp\",\n  \"last_name\": \"User\",\n  \"avatar_url\": null,\n  \"bio\": \"\",\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 4,\n  \"username\": \"temp_user\",\n  \"email\": \"temp_user@example.com\",\n  \"first_name\": \"Temp\",\n  \"last_name\": \"User\",\n  \"avatar_url\": null,\n  \"bio\": \"\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -1382,7 +1377,8 @@
                   "    pm.response.to.have.status(200);",
                   "});",
                   "const json = pm.response.json();",
-                  "pm.collectionVariables.set(\"token_temp\", json.access_token);"
+                  "pm.collectionVariables.set(\"token_temp\", json.access_token);",
+                  "pm.collectionVariables.set(\"temp_user_id\", json.user_id);"
                 ]
               }
             }
@@ -1466,7 +1462,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0IiwiZXhwIjoxNzk2ODA5MjcyfQ.zt8Z92a1DnpK13uiqPgAyxjVo5bsQm0M16PA07svTwU\",\n  \"token_type\": \"bearer\",\n  \"user_id\": 4\n}"
+              "body": "{\n  \"access_token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0IiwiZXhwIjoxNzk2ODIyMzAyfQ.nvgoGqGBOVb26Sp1WwlpZOqdSIGQ1pmOOTOBz11oy3A\",\n  \"token_type\": \"bearer\",\n  \"user_id\": 4\n}"
             }
           ]
         },
@@ -1663,7 +1659,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"name\": \"Randonneurs de Lyon\",\n  \"description\": \"Sorties nature autour de Lyon\",\n  \"icon_url\": \"https://picsum.photos/seed/rando-icon/64\",\n  \"cover_photo_url\": \"https://picsum.photos/seed/rando/800/300\",\n  \"group_type\": \"public\",\n  \"allow_member_posts\": true,\n  \"allow_member_events\": true,\n  \"id\": 1,\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"name\": \"Randonneurs de Lyon\",\n  \"description\": \"Sorties nature autour de Lyon\",\n  \"icon_url\": \"https://picsum.photos/seed/rando-icon/64\",\n  \"cover_photo_url\": \"https://picsum.photos/seed/rando/800/300\",\n  \"group_type\": \"public\",\n  \"allow_member_posts\": true,\n  \"allow_member_events\": true,\n  \"id\": 1,\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -1757,7 +1753,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"name\": \"Randonneurs de Lyon\",\n    \"description\": \"Sorties nature autour de Lyon\",\n    \"icon_url\": \"https://picsum.photos/seed/rando-icon/64\",\n    \"cover_photo_url\": \"https://picsum.photos/seed/rando/800/300\",\n    \"group_type\": \"public\",\n    \"allow_member_posts\": true,\n    \"allow_member_events\": true,\n    \"id\": 1,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"name\": \"Randonneurs de Lyon\",\n    \"description\": \"Sorties nature autour de Lyon\",\n    \"icon_url\": \"https://picsum.photos/seed/rando-icon/64\",\n    \"cover_photo_url\": \"https://picsum.photos/seed/rando/800/300\",\n    \"group_type\": \"public\",\n    \"allow_member_posts\": true,\n    \"allow_member_events\": true,\n    \"id\": 1,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -1841,7 +1837,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"name\": \"Randonneurs de Lyon\",\n  \"description\": \"Sorties nature autour de Lyon\",\n  \"icon_url\": \"https://picsum.photos/seed/rando-icon/64\",\n  \"cover_photo_url\": \"https://picsum.photos/seed/rando/800/300\",\n  \"group_type\": \"public\",\n  \"allow_member_posts\": true,\n  \"allow_member_events\": true,\n  \"id\": 1,\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"name\": \"Randonneurs de Lyon\",\n  \"description\": \"Sorties nature autour de Lyon\",\n  \"icon_url\": \"https://picsum.photos/seed/rando-icon/64\",\n  \"cover_photo_url\": \"https://picsum.photos/seed/rando/800/300\",\n  \"group_type\": \"public\",\n  \"allow_member_posts\": true,\n  \"allow_member_events\": true,\n  \"id\": 1,\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -1953,7 +1949,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"name\": \"Randonneurs de Lyon\",\n  \"description\": \"Sorties nature et montagne autour de Lyon\",\n  \"icon_url\": \"https://picsum.photos/seed/rando-icon/64\",\n  \"cover_photo_url\": \"https://picsum.photos/seed/rando/800/300\",\n  \"group_type\": \"public\",\n  \"allow_member_posts\": true,\n  \"allow_member_events\": true,\n  \"id\": 1,\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"name\": \"Randonneurs de Lyon\",\n  \"description\": \"Sorties nature et montagne autour de Lyon\",\n  \"icon_url\": \"https://picsum.photos/seed/rando-icon/64\",\n  \"cover_photo_url\": \"https://picsum.photos/seed/rando/800/300\",\n  \"group_type\": \"public\",\n  \"allow_member_posts\": true,\n  \"allow_member_events\": true,\n  \"id\": 1,\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -2067,7 +2063,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"group_id\": 1,\n  \"user_id\": 2,\n  \"role\": \"member\",\n  \"joined_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"group_id\": 1,\n  \"user_id\": 2,\n  \"role\": \"member\",\n  \"joined_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -2181,7 +2177,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"group_id\": 1,\n  \"user_id\": 3,\n  \"role\": \"member\",\n  \"joined_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"group_id\": 1,\n  \"user_id\": 3,\n  \"role\": \"member\",\n  \"joined_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -2267,7 +2263,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"group_id\": 1,\n    \"user_id\": 1,\n    \"role\": \"admin\",\n    \"joined_at\": \"2026-12-08T09:41:12\"\n  },\n  {\n    \"group_id\": 1,\n    \"user_id\": 2,\n    \"role\": \"member\",\n    \"joined_at\": \"2026-12-08T09:41:12\"\n  },\n  {\n    \"group_id\": 1,\n    \"user_id\": 3,\n    \"role\": \"member\",\n    \"joined_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"group_id\": 1,\n    \"user_id\": 1,\n    \"role\": \"admin\",\n    \"joined_at\": \"2026-12-08T13:18:22\"\n  },\n  {\n    \"group_id\": 1,\n    \"user_id\": 2,\n    \"role\": \"member\",\n    \"joined_at\": \"2026-12-08T13:18:22\"\n  },\n  {\n    \"group_id\": 1,\n    \"user_id\": 3,\n    \"role\": \"member\",\n    \"joined_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -2383,7 +2379,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"group_id\": 1,\n  \"user_id\": 3,\n  \"role\": \"admin\",\n  \"joined_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"group_id\": 1,\n  \"user_id\": 3,\n  \"role\": \"admin\",\n  \"joined_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -2469,7 +2465,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"name\": \"Randonneurs de Lyon\",\n    \"description\": \"Sorties nature et montagne autour de Lyon\",\n    \"icon_url\": \"https://picsum.photos/seed/rando-icon/64\",\n    \"cover_photo_url\": \"https://picsum.photos/seed/rando/800/300\",\n    \"group_type\": \"public\",\n    \"allow_member_posts\": true,\n    \"allow_member_events\": true,\n    \"id\": 1,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"name\": \"Randonneurs de Lyon\",\n    \"description\": \"Sorties nature et montagne autour de Lyon\",\n    \"icon_url\": \"https://picsum.photos/seed/rando-icon/64\",\n    \"cover_photo_url\": \"https://picsum.photos/seed/rando/800/300\",\n    \"group_type\": \"public\",\n    \"allow_member_posts\": true,\n    \"allow_member_events\": true,\n    \"id\": 1,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -2581,7 +2577,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"name\": \"Comité d'organisation\",\n  \"description\": null,\n  \"icon_url\": null,\n  \"cover_photo_url\": null,\n  \"group_type\": \"secret\",\n  \"allow_member_posts\": true,\n  \"allow_member_events\": true,\n  \"id\": 2,\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"name\": \"Comité d'organisation\",\n  \"description\": null,\n  \"icon_url\": null,\n  \"cover_photo_url\": null,\n  \"group_type\": \"secret\",\n  \"allow_member_posts\": true,\n  \"allow_member_events\": true,\n  \"id\": 2,\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -2695,7 +2691,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"group_id\": 2,\n  \"user_id\": 2,\n  \"role\": \"member\",\n  \"joined_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"group_id\": 2,\n  \"user_id\": 2,\n  \"role\": \"member\",\n  \"joined_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -2979,7 +2975,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"name\": \"Rando au lac d'Annecy\",\n  \"description\": \"Boucle de 15 km, pique-nique au bord du lac.\",\n  \"start_date\": \"2027-06-12T08:00:00\",\n  \"end_date\": \"2027-06-12T18:00:00\",\n  \"location\": \"Talloires, Lac d'Annecy\",\n  \"cover_photo_url\": \"https://picsum.photos/seed/annecy/800/300\",\n  \"visibility\": \"private\",\n  \"has_ticketing\": false,\n  \"has_shopping_list\": true,\n  \"has_carpooling\": true,\n  \"id\": 1,\n  \"group_id\": 1,\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"name\": \"Rando au lac d'Annecy\",\n  \"description\": \"Boucle de 15 km, pique-nique au bord du lac.\",\n  \"start_date\": \"2027-06-12T08:00:00\",\n  \"end_date\": \"2027-06-12T18:00:00\",\n  \"location\": \"Talloires, Lac d'Annecy\",\n  \"cover_photo_url\": \"https://picsum.photos/seed/annecy/800/300\",\n  \"visibility\": \"private\",\n  \"has_ticketing\": false,\n  \"has_shopping_list\": true,\n  \"has_carpooling\": true,\n  \"id\": 1,\n  \"group_id\": 1,\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -3065,7 +3061,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"name\": \"Rando au lac d'Annecy\",\n    \"description\": \"Boucle de 15 km, pique-nique au bord du lac.\",\n    \"start_date\": \"2027-06-12T08:00:00\",\n    \"end_date\": \"2027-06-12T18:00:00\",\n    \"location\": \"Talloires, Lac d'Annecy\",\n    \"cover_photo_url\": \"https://picsum.photos/seed/annecy/800/300\",\n    \"visibility\": \"private\",\n    \"has_ticketing\": false,\n    \"has_shopping_list\": true,\n    \"has_carpooling\": true,\n    \"id\": 1,\n    \"group_id\": 1,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"name\": \"Rando au lac d'Annecy\",\n    \"description\": \"Boucle de 15 km, pique-nique au bord du lac.\",\n    \"start_date\": \"2027-06-12T08:00:00\",\n    \"end_date\": \"2027-06-12T18:00:00\",\n    \"location\": \"Talloires, Lac d'Annecy\",\n    \"cover_photo_url\": \"https://picsum.photos/seed/annecy/800/300\",\n    \"visibility\": \"private\",\n    \"has_ticketing\": false,\n    \"has_shopping_list\": true,\n    \"has_carpooling\": true,\n    \"id\": 1,\n    \"group_id\": 1,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -3177,7 +3173,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"name\": \"Festival Jazz sur Saône\",\n  \"description\": \"Trois scènes, food trucks.\",\n  \"start_date\": \"2027-07-05T17:00:00\",\n  \"end_date\": \"2027-07-05T23:59:00\",\n  \"location\": \"Quai Saint-Antoine, Lyon\",\n  \"cover_photo_url\": null,\n  \"visibility\": \"public\",\n  \"has_ticketing\": true,\n  \"has_shopping_list\": false,\n  \"has_carpooling\": false,\n  \"id\": 2,\n  \"group_id\": null,\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"name\": \"Festival Jazz sur Saône\",\n  \"description\": \"Trois scènes, food trucks.\",\n  \"start_date\": \"2027-07-05T17:00:00\",\n  \"end_date\": \"2027-07-05T23:59:00\",\n  \"location\": \"Quai Saint-Antoine, Lyon\",\n  \"cover_photo_url\": null,\n  \"visibility\": \"public\",\n  \"has_ticketing\": true,\n  \"has_shopping_list\": false,\n  \"has_carpooling\": false,\n  \"id\": 2,\n  \"group_id\": null,\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -3271,7 +3267,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"name\": \"Festival Jazz sur Saône\",\n    \"description\": \"Trois scènes, food trucks.\",\n    \"start_date\": \"2027-07-05T17:00:00\",\n    \"end_date\": \"2027-07-05T23:59:00\",\n    \"location\": \"Quai Saint-Antoine, Lyon\",\n    \"cover_photo_url\": null,\n    \"visibility\": \"public\",\n    \"has_ticketing\": true,\n    \"has_shopping_list\": false,\n    \"has_carpooling\": false,\n    \"id\": 2,\n    \"group_id\": null,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"name\": \"Festival Jazz sur Saône\",\n    \"description\": \"Trois scènes, food trucks.\",\n    \"start_date\": \"2027-07-05T17:00:00\",\n    \"end_date\": \"2027-07-05T23:59:00\",\n    \"location\": \"Quai Saint-Antoine, Lyon\",\n    \"cover_photo_url\": null,\n    \"visibility\": \"public\",\n    \"has_ticketing\": true,\n    \"has_shopping_list\": false,\n    \"has_carpooling\": false,\n    \"id\": 2,\n    \"group_id\": null,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -3355,7 +3351,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"name\": \"Rando au lac d'Annecy\",\n  \"description\": \"Boucle de 15 km, pique-nique au bord du lac.\",\n  \"start_date\": \"2027-06-12T08:00:00\",\n  \"end_date\": \"2027-06-12T18:00:00\",\n  \"location\": \"Talloires, Lac d'Annecy\",\n  \"cover_photo_url\": \"https://picsum.photos/seed/annecy/800/300\",\n  \"visibility\": \"private\",\n  \"has_ticketing\": false,\n  \"has_shopping_list\": true,\n  \"has_carpooling\": true,\n  \"id\": 1,\n  \"group_id\": 1,\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"name\": \"Rando au lac d'Annecy\",\n  \"description\": \"Boucle de 15 km, pique-nique au bord du lac.\",\n  \"start_date\": \"2027-06-12T08:00:00\",\n  \"end_date\": \"2027-06-12T18:00:00\",\n  \"location\": \"Talloires, Lac d'Annecy\",\n  \"cover_photo_url\": \"https://picsum.photos/seed/annecy/800/300\",\n  \"visibility\": \"private\",\n  \"has_ticketing\": false,\n  \"has_shopping_list\": true,\n  \"has_carpooling\": true,\n  \"id\": 1,\n  \"group_id\": 1,\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -3467,7 +3463,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"name\": \"Rando au lac d'Annecy\",\n  \"description\": \"Boucle de 15 km, pique-nique au bord du lac. Prévoir de bonnes chaussures.\",\n  \"start_date\": \"2027-06-12T08:00:00\",\n  \"end_date\": \"2027-06-12T18:00:00\",\n  \"location\": \"Talloires, Lac d'Annecy\",\n  \"cover_photo_url\": \"https://picsum.photos/seed/annecy/800/300\",\n  \"visibility\": \"private\",\n  \"has_ticketing\": false,\n  \"has_shopping_list\": true,\n  \"has_carpooling\": true,\n  \"id\": 1,\n  \"group_id\": 1,\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"name\": \"Rando au lac d'Annecy\",\n  \"description\": \"Boucle de 15 km, pique-nique au bord du lac. Prévoir de bonnes chaussures.\",\n  \"start_date\": \"2027-06-12T08:00:00\",\n  \"end_date\": \"2027-06-12T18:00:00\",\n  \"location\": \"Talloires, Lac d'Annecy\",\n  \"cover_photo_url\": \"https://picsum.photos/seed/annecy/800/300\",\n  \"visibility\": \"private\",\n  \"has_ticketing\": false,\n  \"has_shopping_list\": true,\n  \"has_carpooling\": true,\n  \"id\": 1,\n  \"group_id\": 1,\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -3553,7 +3549,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"event_id\": 1,\n    \"user_id\": 1,\n    \"role\": \"organizer\",\n    \"status\": \"accepted\",\n    \"invited_at\": \"2026-12-08T09:41:12\"\n  },\n  {\n    \"event_id\": 1,\n    \"user_id\": 2,\n    \"role\": \"participant\",\n    \"status\": \"pending\",\n    \"invited_at\": \"2026-12-08T09:41:12\"\n  },\n  {\n    \"event_id\": 1,\n    \"user_id\": 3,\n    \"role\": \"participant\",\n    \"status\": \"pending\",\n    \"invited_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"event_id\": 1,\n    \"user_id\": 1,\n    \"role\": \"organizer\",\n    \"status\": \"accepted\",\n    \"invited_at\": \"2026-12-08T13:18:22\"\n  },\n  {\n    \"event_id\": 1,\n    \"user_id\": 2,\n    \"role\": \"participant\",\n    \"status\": \"pending\",\n    \"invited_at\": \"2026-12-08T13:18:22\"\n  },\n  {\n    \"event_id\": 1,\n    \"user_id\": 3,\n    \"role\": \"participant\",\n    \"status\": \"pending\",\n    \"invited_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -3669,7 +3665,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"event_id\": 1,\n  \"user_id\": 2,\n  \"role\": \"participant\",\n  \"status\": \"accepted\",\n  \"invited_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"event_id\": 1,\n  \"user_id\": 2,\n  \"role\": \"participant\",\n  \"status\": \"accepted\",\n  \"invited_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -3785,7 +3781,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"event_id\": 1,\n  \"user_id\": 3,\n  \"role\": \"participant\",\n  \"status\": \"accepted\",\n  \"invited_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"event_id\": 1,\n  \"user_id\": 3,\n  \"role\": \"participant\",\n  \"status\": \"accepted\",\n  \"invited_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -3899,7 +3895,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"event_id\": 2,\n  \"user_id\": 3,\n  \"role\": \"participant\",\n  \"status\": \"accepted\",\n  \"invited_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"event_id\": 2,\n  \"user_id\": 3,\n  \"role\": \"participant\",\n  \"status\": \"accepted\",\n  \"invited_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -4015,7 +4011,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"event_id\": 2,\n  \"user_id\": 3,\n  \"role\": \"organizer\",\n  \"status\": \"accepted\",\n  \"invited_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"event_id\": 2,\n  \"user_id\": 3,\n  \"role\": \"organizer\",\n  \"status\": \"accepted\",\n  \"invited_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -4270,7 +4266,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"name\": \"Rando au lac d'Annecy\",\n    \"description\": \"Boucle de 15 km, pique-nique au bord du lac. Prévoir de bonnes chaussures.\",\n    \"start_date\": \"2027-06-12T08:00:00\",\n    \"end_date\": \"2027-06-12T18:00:00\",\n    \"location\": \"Talloires, Lac d'Annecy\",\n    \"cover_photo_url\": \"https://picsum.photos/seed/annecy/800/300\",\n    \"visibility\": \"private\",\n    \"has_ticketing\": false,\n    \"has_shopping_list\": true,\n    \"has_carpooling\": true,\n    \"id\": 1,\n    \"group_id\": 1,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  },\n  {\n    \"name\": \"Festival Jazz sur Saône\",\n    \"description\": \"Trois scènes, food trucks.\",\n    \"start_date\": \"2027-07-05T17:00:00\",\n    \"end_date\": \"2027-07-05T23:59:00\",\n    \"location\": \"Quai Saint-Antoine, Lyon\",\n    \"cover_photo_url\": null,\n    \"visibility\": \"public\",\n    \"has_ticketing\": true,\n    \"has_shopping_list\": false,\n    \"has_carpooling\": false,\n    \"id\": 2,\n    \"group_id\": null,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"name\": \"Rando au lac d'Annecy\",\n    \"description\": \"Boucle de 15 km, pique-nique au bord du lac. Prévoir de bonnes chaussures.\",\n    \"start_date\": \"2027-06-12T08:00:00\",\n    \"end_date\": \"2027-06-12T18:00:00\",\n    \"location\": \"Talloires, Lac d'Annecy\",\n    \"cover_photo_url\": \"https://picsum.photos/seed/annecy/800/300\",\n    \"visibility\": \"private\",\n    \"has_ticketing\": false,\n    \"has_shopping_list\": true,\n    \"has_carpooling\": true,\n    \"id\": 1,\n    \"group_id\": 1,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  },\n  {\n    \"name\": \"Festival Jazz sur Saône\",\n    \"description\": \"Trois scènes, food trucks.\",\n    \"start_date\": \"2027-07-05T17:00:00\",\n    \"end_date\": \"2027-07-05T23:59:00\",\n    \"location\": \"Quai Saint-Antoine, Lyon\",\n    \"cover_photo_url\": null,\n    \"visibility\": \"public\",\n    \"has_ticketing\": true,\n    \"has_shopping_list\": false,\n    \"has_carpooling\": false,\n    \"id\": 2,\n    \"group_id\": null,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -4382,7 +4378,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"name\": \"Réunion de préparation\",\n  \"description\": null,\n  \"start_date\": \"2027-06-01T19:00:00\",\n  \"end_date\": \"2027-06-01T20:00:00\",\n  \"location\": \"Visio\",\n  \"cover_photo_url\": null,\n  \"visibility\": \"private\",\n  \"has_ticketing\": false,\n  \"has_shopping_list\": false,\n  \"has_carpooling\": false,\n  \"id\": 3,\n  \"group_id\": null,\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"name\": \"Réunion de préparation\",\n  \"description\": null,\n  \"start_date\": \"2027-06-01T19:00:00\",\n  \"end_date\": \"2027-06-01T20:00:00\",\n  \"location\": \"Visio\",\n  \"cover_photo_url\": null,\n  \"visibility\": \"private\",\n  \"has_ticketing\": false,\n  \"has_shopping_list\": false,\n  \"has_carpooling\": false,\n  \"id\": 3,\n  \"group_id\": null,\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -4555,7 +4551,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"Discussion générale\",\n    \"group_id\": 1,\n    \"event_id\": null,\n    \"author_id\": 1,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"Discussion générale\",\n    \"group_id\": 1,\n    \"event_id\": null,\n    \"author_id\": 1,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -4667,7 +4663,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"title\": \"Infos pratiques\",\n  \"group_id\": null,\n  \"event_id\": 1,\n  \"author_id\": 1,\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 2,\n  \"title\": \"Infos pratiques\",\n  \"group_id\": null,\n  \"event_id\": 1,\n  \"author_id\": 1,\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -4753,7 +4749,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 2,\n    \"title\": \"Infos pratiques\",\n    \"group_id\": null,\n    \"event_id\": 1,\n    \"author_id\": 1,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"id\": 2,\n    \"title\": \"Infos pratiques\",\n    \"group_id\": null,\n    \"event_id\": 1,\n    \"author_id\": 1,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -4837,7 +4833,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"title\": \"Infos pratiques\",\n  \"group_id\": null,\n  \"event_id\": 1,\n  \"author_id\": 1,\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 2,\n  \"title\": \"Infos pratiques\",\n  \"group_id\": null,\n  \"event_id\": 1,\n  \"author_id\": 1,\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -4949,7 +4945,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"title\": \"Infos pratiques & horaires\",\n  \"group_id\": null,\n  \"event_id\": 1,\n  \"author_id\": 1,\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 2,\n  \"title\": \"Infos pratiques & horaires\",\n  \"group_id\": null,\n  \"event_id\": 1,\n  \"author_id\": 1,\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -5065,7 +5061,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"thread_id\": 2,\n  \"author_id\": 2,\n  \"content\": \"Rendez-vous 7h30 au parking de Perrache ?\",\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"updated_at\": null\n}"
+              "body": "{\n  \"id\": 1,\n  \"thread_id\": 2,\n  \"author_id\": 2,\n  \"content\": \"Rendez-vous 7h30 au parking de Perrache ?\",\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"updated_at\": null\n}"
             }
           ]
         },
@@ -5179,7 +5175,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"thread_id\": 1,\n  \"author_id\": 1,\n  \"content\": \"Bienvenue à tous dans le groupe !\",\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"updated_at\": null\n}"
+              "body": "{\n  \"id\": 2,\n  \"thread_id\": 1,\n  \"author_id\": 1,\n  \"content\": \"Bienvenue à tous dans le groupe !\",\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"updated_at\": null\n}"
             }
           ]
         },
@@ -5265,7 +5261,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"thread_id\": 2,\n    \"author_id\": 2,\n    \"content\": \"Rendez-vous 7h30 au parking de Perrache ?\",\n    \"created_at\": \"2026-12-08T09:41:12\",\n    \"updated_at\": null\n  }\n]"
+              "body": "[\n  {\n    \"id\": 1,\n    \"thread_id\": 2,\n    \"author_id\": 2,\n    \"content\": \"Rendez-vous 7h30 au parking de Perrache ?\",\n    \"created_at\": \"2026-12-08T13:18:22\",\n    \"updated_at\": null\n  }\n]"
             }
           ]
         },
@@ -5349,7 +5345,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"thread_id\": 2,\n  \"author_id\": 2,\n  \"content\": \"Rendez-vous 7h30 au parking de Perrache ?\",\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"updated_at\": null\n}"
+              "body": "{\n  \"id\": 1,\n  \"thread_id\": 2,\n  \"author_id\": 2,\n  \"content\": \"Rendez-vous 7h30 au parking de Perrache ?\",\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"updated_at\": null\n}"
             }
           ]
         },
@@ -5461,7 +5457,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"thread_id\": 2,\n  \"author_id\": 2,\n  \"content\": \"Rendez-vous 7h30 au parking de Perrache, ça vous va ?\",\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"updated_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"thread_id\": 2,\n  \"author_id\": 2,\n  \"content\": \"Rendez-vous 7h30 au parking de Perrache, ça vous va ?\",\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"updated_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -5577,7 +5573,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"message_id\": 1,\n  \"author_id\": 3,\n  \"content\": \"Parfait pour moi !\",\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"updated_at\": null\n}"
+              "body": "{\n  \"id\": 1,\n  \"message_id\": 1,\n  \"author_id\": 3,\n  \"content\": \"Parfait pour moi !\",\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"updated_at\": null\n}"
             }
           ]
         },
@@ -5663,7 +5659,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"message_id\": 1,\n    \"author_id\": 3,\n    \"content\": \"Parfait pour moi !\",\n    \"created_at\": \"2026-12-08T09:41:12\",\n    \"updated_at\": null\n  }\n]"
+              "body": "[\n  {\n    \"id\": 1,\n    \"message_id\": 1,\n    \"author_id\": 3,\n    \"content\": \"Parfait pour moi !\",\n    \"created_at\": \"2026-12-08T13:18:22\",\n    \"updated_at\": null\n  }\n]"
             }
           ]
         },
@@ -5779,7 +5775,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"message_id\": 1,\n  \"author_id\": 3,\n  \"content\": \"Parfait pour moi, à demain !\",\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"updated_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"message_id\": 1,\n  \"author_id\": 3,\n  \"content\": \"Parfait pour moi, à demain !\",\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"updated_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -5895,7 +5891,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 3,\n  \"thread_id\": 2,\n  \"author_id\": 3,\n  \"content\": \"Message à supprimer\",\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"updated_at\": null\n}"
+              "body": "{\n  \"id\": 3,\n  \"thread_id\": 2,\n  \"author_id\": 3,\n  \"content\": \"Message à supprimer\",\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"updated_at\": null\n}"
             }
           ]
         },
@@ -6011,7 +6007,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"message_id\": 3,\n  \"author_id\": 2,\n  \"content\": \"Commentaire à supprimer\",\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"updated_at\": null\n}"
+              "body": "{\n  \"id\": 2,\n  \"message_id\": 3,\n  \"author_id\": 2,\n  \"content\": \"Commentaire à supprimer\",\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"updated_at\": null\n}"
             }
           ]
         },
@@ -6285,7 +6281,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 3,\n  \"title\": \"Idées de sorties\",\n  \"group_id\": 1,\n  \"event_id\": null,\n  \"author_id\": 2,\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 3,\n  \"title\": \"Idées de sorties\",\n  \"group_id\": 1,\n  \"event_id\": null,\n  \"author_id\": 2,\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -6486,7 +6482,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Photos de la rando\",\n  \"description\": \"Partagez vos plus beaux clichés\",\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Photos de la rando\",\n  \"description\": \"Partagez vos plus beaux clichés\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -6572,7 +6568,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"event_id\": 1,\n    \"creator_id\": 1,\n    \"title\": \"Photos de la rando\",\n    \"description\": \"Partagez vos plus beaux clichés\",\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"id\": 1,\n    \"event_id\": 1,\n    \"creator_id\": 1,\n    \"title\": \"Photos de la rando\",\n    \"description\": \"Partagez vos plus beaux clichés\",\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -6656,7 +6652,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Photos de la rando\",\n  \"description\": \"Partagez vos plus beaux clichés\",\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Photos de la rando\",\n  \"description\": \"Partagez vos plus beaux clichés\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -6768,7 +6764,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Rando Annecy — photos\",\n  \"description\": \"Partagez vos plus beaux clichés\",\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Rando Annecy — photos\",\n  \"description\": \"Partagez vos plus beaux clichés\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -6884,7 +6880,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"album_id\": 1,\n  \"author_id\": 3,\n  \"url\": \"https://picsum.photos/seed/lac/1200/800\",\n  \"caption\": \"Vue sur le lac\",\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"album_id\": 1,\n  \"author_id\": 3,\n  \"url\": \"https://picsum.photos/seed/lac/1200/800\",\n  \"caption\": \"Vue sur le lac\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -6970,7 +6966,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"album_id\": 1,\n    \"author_id\": 3,\n    \"url\": \"https://picsum.photos/seed/lac/1200/800\",\n    \"caption\": \"Vue sur le lac\",\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"id\": 1,\n    \"album_id\": 1,\n    \"author_id\": 3,\n    \"url\": \"https://picsum.photos/seed/lac/1200/800\",\n    \"caption\": \"Vue sur le lac\",\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -7054,7 +7050,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"album_id\": 1,\n  \"author_id\": 3,\n  \"url\": \"https://picsum.photos/seed/lac/1200/800\",\n  \"caption\": \"Vue sur le lac\",\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"album_id\": 1,\n  \"author_id\": 3,\n  \"url\": \"https://picsum.photos/seed/lac/1200/800\",\n  \"caption\": \"Vue sur le lac\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -7166,7 +7162,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"album_id\": 1,\n  \"author_id\": 3,\n  \"url\": \"https://picsum.photos/seed/lac/1200/800\",\n  \"caption\": \"Vue sur le lac depuis le col\",\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"album_id\": 1,\n  \"author_id\": 3,\n  \"url\": \"https://picsum.photos/seed/lac/1200/800\",\n  \"caption\": \"Vue sur le lac depuis le col\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -7282,7 +7278,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"photo_id\": 1,\n  \"author_id\": 2,\n  \"content\": \"Magnifique !\",\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"updated_at\": null\n}"
+              "body": "{\n  \"id\": 1,\n  \"photo_id\": 1,\n  \"author_id\": 2,\n  \"content\": \"Magnifique !\",\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"updated_at\": null\n}"
             }
           ]
         },
@@ -7368,7 +7364,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"photo_id\": 1,\n    \"author_id\": 2,\n    \"content\": \"Magnifique !\",\n    \"created_at\": \"2026-12-08T09:41:12\",\n    \"updated_at\": null\n  }\n]"
+              "body": "[\n  {\n    \"id\": 1,\n    \"photo_id\": 1,\n    \"author_id\": 2,\n    \"content\": \"Magnifique !\",\n    \"created_at\": \"2026-12-08T13:18:22\",\n    \"updated_at\": null\n  }\n]"
             }
           ]
         },
@@ -7484,7 +7480,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"photo_id\": 1,\n  \"author_id\": 2,\n  \"content\": \"Magnifique, quelle lumière !\",\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"updated_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"photo_id\": 1,\n  \"author_id\": 2,\n  \"content\": \"Magnifique, quelle lumière !\",\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"updated_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -7600,7 +7596,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"album_id\": 1,\n  \"author_id\": 2,\n  \"url\": \"https://picsum.photos/seed/flou/800/600\",\n  \"caption\": \"Photo floue\",\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 2,\n  \"album_id\": 1,\n  \"author_id\": 2,\n  \"url\": \"https://picsum.photos/seed/flou/800/600\",\n  \"caption\": \"Photo floue\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -7716,7 +7712,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"photo_id\": 2,\n  \"author_id\": 3,\n  \"content\": \"À supprimer\",\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"updated_at\": null\n}"
+              "body": "{\n  \"id\": 2,\n  \"photo_id\": 2,\n  \"author_id\": 3,\n  \"content\": \"À supprimer\",\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"updated_at\": null\n}"
             }
           ]
         },
@@ -7994,7 +7990,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"event_id\": 1,\n  \"creator_id\": 2,\n  \"title\": \"Brouillon\",\n  \"description\": null,\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 2,\n  \"event_id\": 1,\n  \"creator_id\": 2,\n  \"title\": \"Brouillon\",\n  \"description\": null,\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -8200,7 +8196,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Organisation de la rando\",\n  \"description\": \"Une réponse par question\",\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"questions\": [\n    {\n      \"id\": 1,\n      \"text\": \"Quel parcours ?\",\n      \"options\": [\n        {\n          \"id\": 1,\n          \"text\": \"Boucle 10 km\"\n        },\n        {\n          \"id\": 2,\n          \"text\": \"Boucle 15 km\"\n        },\n        {\n          \"id\": 3,\n          \"text\": \"Sommet 20 km\"\n        }\n      ]\n    },\n    {\n      \"id\": 2,\n      \"text\": \"Repas du midi ?\",\n      \"options\": [\n        {\n          \"id\": 4,\n          \"text\": \"Pique-nique\"\n        },\n        {\n          \"id\": 5,\n          \"text\": \"Restaurant\"\n        }\n      ]\n    }\n  ]\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Organisation de la rando\",\n  \"description\": \"Une réponse par question\",\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"questions\": [\n    {\n      \"id\": 1,\n      \"text\": \"Quel parcours ?\",\n      \"options\": [\n        {\n          \"id\": 1,\n          \"text\": \"Boucle 10 km\"\n        },\n        {\n          \"id\": 2,\n          \"text\": \"Boucle 15 km\"\n        },\n        {\n          \"id\": 3,\n          \"text\": \"Sommet 20 km\"\n        }\n      ]\n    },\n    {\n      \"id\": 2,\n      \"text\": \"Repas du midi ?\",\n      \"options\": [\n        {\n          \"id\": 4,\n          \"text\": \"Pique-nique\"\n        },\n        {\n          \"id\": 5,\n          \"text\": \"Restaurant\"\n        }\n      ]\n    }\n  ]\n}"
             }
           ]
         },
@@ -8286,7 +8282,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"event_id\": 1,\n    \"creator_id\": 1,\n    \"title\": \"Organisation de la rando\",\n    \"description\": \"Une réponse par question\",\n    \"created_at\": \"2026-12-08T09:41:12\",\n    \"questions\": [\n      {\n        \"id\": 1,\n        \"text\": \"Quel parcours ?\",\n        \"options\": [\n          {\n            \"id\": 1,\n            \"text\": \"Boucle 10 km\"\n          },\n          {\n            \"id\": 2,\n            \"text\": \"Boucle 15 km\"\n          },\n          {\n            \"id\": 3,\n            \"text\": \"Sommet 20 km\"\n          }\n        ]\n      },\n      {\n        \"id\": 2,\n        \"text\": \"Repas du midi ?\",\n        \"options\": [\n          {\n            \"id\": 4,\n            \"text\": \"Pique-nique\"\n          },\n          {\n            \"id\": 5,\n            \"text\": \"Restaurant\"\n          }\n        ]\n      }\n    ]\n  }\n]"
+              "body": "[\n  {\n    \"id\": 1,\n    \"event_id\": 1,\n    \"creator_id\": 1,\n    \"title\": \"Organisation de la rando\",\n    \"description\": \"Une réponse par question\",\n    \"created_at\": \"2026-12-08T13:18:22\",\n    \"questions\": [\n      {\n        \"id\": 1,\n        \"text\": \"Quel parcours ?\",\n        \"options\": [\n          {\n            \"id\": 1,\n            \"text\": \"Boucle 10 km\"\n          },\n          {\n            \"id\": 2,\n            \"text\": \"Boucle 15 km\"\n          },\n          {\n            \"id\": 3,\n            \"text\": \"Sommet 20 km\"\n          }\n        ]\n      },\n      {\n        \"id\": 2,\n        \"text\": \"Repas du midi ?\",\n        \"options\": [\n          {\n            \"id\": 4,\n            \"text\": \"Pique-nique\"\n          },\n          {\n            \"id\": 5,\n            \"text\": \"Restaurant\"\n          }\n        ]\n      }\n    ]\n  }\n]"
             }
           ]
         },
@@ -8370,7 +8366,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Organisation de la rando\",\n  \"description\": \"Une réponse par question\",\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"questions\": [\n    {\n      \"id\": 1,\n      \"text\": \"Quel parcours ?\",\n      \"options\": [\n        {\n          \"id\": 1,\n          \"text\": \"Boucle 10 km\"\n        },\n        {\n          \"id\": 2,\n          \"text\": \"Boucle 15 km\"\n        },\n        {\n          \"id\": 3,\n          \"text\": \"Sommet 20 km\"\n        }\n      ]\n    },\n    {\n      \"id\": 2,\n      \"text\": \"Repas du midi ?\",\n      \"options\": [\n        {\n          \"id\": 4,\n          \"text\": \"Pique-nique\"\n        },\n        {\n          \"id\": 5,\n          \"text\": \"Restaurant\"\n        }\n      ]\n    }\n  ]\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Organisation de la rando\",\n  \"description\": \"Une réponse par question\",\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"questions\": [\n    {\n      \"id\": 1,\n      \"text\": \"Quel parcours ?\",\n      \"options\": [\n        {\n          \"id\": 1,\n          \"text\": \"Boucle 10 km\"\n        },\n        {\n          \"id\": 2,\n          \"text\": \"Boucle 15 km\"\n        },\n        {\n          \"id\": 3,\n          \"text\": \"Sommet 20 km\"\n        }\n      ]\n    },\n    {\n      \"id\": 2,\n      \"text\": \"Repas du midi ?\",\n      \"options\": [\n        {\n          \"id\": 4,\n          \"text\": \"Pique-nique\"\n        },\n        {\n          \"id\": 5,\n          \"text\": \"Restaurant\"\n        }\n      ]\n    }\n  ]\n}"
             }
           ]
         },
@@ -8482,7 +8478,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Organisation de la rando du 12 juin\",\n  \"description\": \"Une réponse par question\",\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"questions\": [\n    {\n      \"id\": 1,\n      \"text\": \"Quel parcours ?\",\n      \"options\": [\n        {\n          \"id\": 1,\n          \"text\": \"Boucle 10 km\"\n        },\n        {\n          \"id\": 2,\n          \"text\": \"Boucle 15 km\"\n        },\n        {\n          \"id\": 3,\n          \"text\": \"Sommet 20 km\"\n        }\n      ]\n    },\n    {\n      \"id\": 2,\n      \"text\": \"Repas du midi ?\",\n      \"options\": [\n        {\n          \"id\": 4,\n          \"text\": \"Pique-nique\"\n        },\n        {\n          \"id\": 5,\n          \"text\": \"Restaurant\"\n        }\n      ]\n    }\n  ]\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Organisation de la rando du 12 juin\",\n  \"description\": \"Une réponse par question\",\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"questions\": [\n    {\n      \"id\": 1,\n      \"text\": \"Quel parcours ?\",\n      \"options\": [\n        {\n          \"id\": 1,\n          \"text\": \"Boucle 10 km\"\n        },\n        {\n          \"id\": 2,\n          \"text\": \"Boucle 15 km\"\n        },\n        {\n          \"id\": 3,\n          \"text\": \"Sommet 20 km\"\n        }\n      ]\n    },\n    {\n      \"id\": 2,\n      \"text\": \"Repas du midi ?\",\n      \"options\": [\n        {\n          \"id\": 4,\n          \"text\": \"Pique-nique\"\n        },\n        {\n          \"id\": 5,\n          \"text\": \"Restaurant\"\n        }\n      ]\n    }\n  ]\n}"
             }
           ]
         },
@@ -8598,7 +8594,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Organisation de la rando du 12 juin\",\n  \"description\": \"Une réponse par question\",\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"questions\": [\n    {\n      \"id\": 1,\n      \"text\": \"Quel parcours ?\",\n      \"options\": [\n        {\n          \"id\": 1,\n          \"text\": \"Boucle 10 km\"\n        },\n        {\n          \"id\": 2,\n          \"text\": \"Boucle 15 km\"\n        },\n        {\n          \"id\": 3,\n          \"text\": \"Sommet 20 km\"\n        }\n      ]\n    },\n    {\n      \"id\": 2,\n      \"text\": \"Repas du midi ?\",\n      \"options\": [\n        {\n          \"id\": 4,\n          \"text\": \"Pique-nique\"\n        },\n        {\n          \"id\": 5,\n          \"text\": \"Restaurant\"\n        }\n      ]\n    },\n    {\n      \"id\": 3,\n      \"text\": \"Heure de départ ?\",\n      \"options\": [\n        {\n          \"id\": 6,\n          \"text\": \"7h\"\n        },\n        {\n          \"id\": 7,\n          \"text\": \"8h\"\n        }\n      ]\n    }\n  ]\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Organisation de la rando du 12 juin\",\n  \"description\": \"Une réponse par question\",\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"questions\": [\n    {\n      \"id\": 1,\n      \"text\": \"Quel parcours ?\",\n      \"options\": [\n        {\n          \"id\": 1,\n          \"text\": \"Boucle 10 km\"\n        },\n        {\n          \"id\": 2,\n          \"text\": \"Boucle 15 km\"\n        },\n        {\n          \"id\": 3,\n          \"text\": \"Sommet 20 km\"\n        }\n      ]\n    },\n    {\n      \"id\": 2,\n      \"text\": \"Repas du midi ?\",\n      \"options\": [\n        {\n          \"id\": 4,\n          \"text\": \"Pique-nique\"\n        },\n        {\n          \"id\": 5,\n          \"text\": \"Restaurant\"\n        }\n      ]\n    },\n    {\n      \"id\": 3,\n      \"text\": \"Heure de départ ?\",\n      \"options\": [\n        {\n          \"id\": 6,\n          \"text\": \"7h\"\n        },\n        {\n          \"id\": 7,\n          \"text\": \"8h\"\n        }\n      ]\n    }\n  ]\n}"
             }
           ]
         },
@@ -8795,7 +8791,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"question_id\": 1,\n    \"option_id\": 1,\n    \"user_id\": 2,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  },\n  {\n    \"question_id\": 2,\n    \"option_id\": 4,\n    \"user_id\": 2,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"question_id\": 1,\n    \"option_id\": 1,\n    \"user_id\": 2,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  },\n  {\n    \"question_id\": 2,\n    \"option_id\": 4,\n    \"user_id\": 2,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -8909,7 +8905,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"question_id\": 1,\n    \"option_id\": 2,\n    \"user_id\": 3,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  },\n  {\n    \"question_id\": 2,\n    \"option_id\": 4,\n    \"user_id\": 3,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"question_id\": 1,\n    \"option_id\": 2,\n    \"user_id\": 3,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  },\n  {\n    \"question_id\": 2,\n    \"option_id\": 4,\n    \"user_id\": 3,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -9023,7 +9019,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"question_id\": 1,\n    \"option_id\": 2,\n    \"user_id\": 2,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  },\n  {\n    \"question_id\": 2,\n    \"option_id\": 4,\n    \"user_id\": 2,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"question_id\": 1,\n    \"option_id\": 2,\n    \"user_id\": 2,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  },\n  {\n    \"question_id\": 2,\n    \"option_id\": 4,\n    \"user_id\": 2,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -9111,7 +9107,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"question_id\": 1,\n    \"option_id\": 2,\n    \"user_id\": 2,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  },\n  {\n    \"question_id\": 2,\n    \"option_id\": 4,\n    \"user_id\": 2,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"question_id\": 1,\n    \"option_id\": 2,\n    \"user_id\": 2,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  },\n  {\n    \"question_id\": 2,\n    \"option_id\": 4,\n    \"user_id\": 2,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -9311,7 +9307,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"question_id\": 1,\n    \"option_id\": 1,\n    \"user_id\": 1,\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"question_id\": 1,\n    \"option_id\": 1,\n    \"user_id\": 1,\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -9510,7 +9506,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Test\",\n  \"description\": null,\n  \"created_at\": \"2026-12-08T09:41:12\",\n  \"questions\": [\n    {\n      \"id\": 3,\n      \"text\": \"Oui ou non ?\",\n      \"options\": [\n        {\n          \"id\": 6,\n          \"text\": \"Oui\"\n        },\n        {\n          \"id\": 7,\n          \"text\": \"Non\"\n        }\n      ]\n    }\n  ]\n}"
+              "body": "{\n  \"id\": 2,\n  \"event_id\": 1,\n  \"creator_id\": 1,\n  \"title\": \"Test\",\n  \"description\": null,\n  \"created_at\": \"2026-12-08T13:18:22\",\n  \"questions\": [\n    {\n      \"id\": 3,\n      \"text\": \"Oui ou non ?\",\n      \"options\": [\n        {\n          \"id\": 6,\n          \"text\": \"Oui\"\n        },\n        {\n          \"id\": 7,\n          \"text\": \"Non\"\n        }\n      ]\n    }\n  ]\n}"
             }
           ]
         },
@@ -10183,7 +10179,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 2,\n  \"ticket_type_id\": 1,\n  \"first_name\": \"Jean\",\n  \"last_name\": \"Martin\",\n  \"buyer_email\": \"jean.martin@example.org\",\n  \"address_line\": \"12 rue de la République\",\n  \"postal_code\": \"69002\",\n  \"city\": \"Lyon\",\n  \"country\": \"France\",\n  \"purchased_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 2,\n  \"ticket_type_id\": 1,\n  \"first_name\": \"Jean\",\n  \"last_name\": \"Martin\",\n  \"buyer_email\": \"jean.martin@example.org\",\n  \"address_line\": \"12 rue de la République\",\n  \"postal_code\": \"69002\",\n  \"city\": \"Lyon\",\n  \"country\": \"France\",\n  \"purchased_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -10269,7 +10265,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"event_id\": 2,\n    \"ticket_type_id\": 1,\n    \"first_name\": \"Jean\",\n    \"last_name\": \"Martin\",\n    \"buyer_email\": \"jean.martin@example.org\",\n    \"address_line\": \"12 rue de la République\",\n    \"postal_code\": \"69002\",\n    \"city\": \"Lyon\",\n    \"country\": \"France\",\n    \"purchased_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"id\": 1,\n    \"event_id\": 2,\n    \"ticket_type_id\": 1,\n    \"first_name\": \"Jean\",\n    \"last_name\": \"Martin\",\n    \"buyer_email\": \"jean.martin@example.org\",\n    \"address_line\": \"12 rue de la République\",\n    \"postal_code\": \"69002\",\n    \"city\": \"Lyon\",\n    \"country\": \"France\",\n    \"purchased_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -10353,7 +10349,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 2,\n  \"ticket_type_id\": 1,\n  \"first_name\": \"Jean\",\n  \"last_name\": \"Martin\",\n  \"buyer_email\": \"jean.martin@example.org\",\n  \"address_line\": \"12 rue de la République\",\n  \"postal_code\": \"69002\",\n  \"city\": \"Lyon\",\n  \"country\": \"France\",\n  \"purchased_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 2,\n  \"ticket_type_id\": 1,\n  \"first_name\": \"Jean\",\n  \"last_name\": \"Martin\",\n  \"buyer_email\": \"jean.martin@example.org\",\n  \"address_line\": \"12 rue de la République\",\n  \"postal_code\": \"69002\",\n  \"city\": \"Lyon\",\n  \"country\": \"France\",\n  \"purchased_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -10465,7 +10461,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 2,\n  \"ticket_type_id\": 1,\n  \"first_name\": \"Jean\",\n  \"last_name\": \"Martin\",\n  \"buyer_email\": \"jean.martin@example.org\",\n  \"address_line\": \"14 rue de la République\",\n  \"postal_code\": \"69002\",\n  \"city\": \"Lyon\",\n  \"country\": \"France\",\n  \"purchased_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 2,\n  \"ticket_type_id\": 1,\n  \"first_name\": \"Jean\",\n  \"last_name\": \"Martin\",\n  \"buyer_email\": \"jean.martin@example.org\",\n  \"address_line\": \"14 rue de la République\",\n  \"postal_code\": \"69002\",\n  \"city\": \"Lyon\",\n  \"country\": \"France\",\n  \"purchased_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -10567,7 +10563,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"event_id\": 2,\n  \"ticket_type_id\": 2,\n  \"first_name\": \"Léa\",\n  \"last_name\": \"Bernard\",\n  \"buyer_email\": \"lea.bernard@example.org\",\n  \"address_line\": \"12 rue de la République\",\n  \"postal_code\": \"69002\",\n  \"city\": \"Lyon\",\n  \"country\": \"France\",\n  \"purchased_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 2,\n  \"event_id\": 2,\n  \"ticket_type_id\": 2,\n  \"first_name\": \"Léa\",\n  \"last_name\": \"Bernard\",\n  \"buyer_email\": \"lea.bernard@example.org\",\n  \"address_line\": \"12 rue de la République\",\n  \"postal_code\": \"69002\",\n  \"city\": \"Lyon\",\n  \"country\": \"France\",\n  \"purchased_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -10963,7 +10959,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"user_id\": 2,\n  \"name\": \"Sandwichs\",\n  \"quantity\": 6,\n  \"arrival_time\": \"2027-06-12T07:45:00\",\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"user_id\": 2,\n  \"name\": \"Sandwichs\",\n  \"quantity\": 6,\n  \"arrival_time\": \"2027-06-12T07:45:00\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -11077,7 +11073,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"event_id\": 1,\n  \"user_id\": 3,\n  \"name\": \"Thermos de café\",\n  \"quantity\": 2,\n  \"arrival_time\": \"2027-06-12T07:50:00\",\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 2,\n  \"event_id\": 1,\n  \"user_id\": 3,\n  \"name\": \"Thermos de café\",\n  \"quantity\": 2,\n  \"arrival_time\": \"2027-06-12T07:50:00\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -11163,7 +11159,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"event_id\": 1,\n    \"user_id\": 2,\n    \"name\": \"Sandwichs\",\n    \"quantity\": 6,\n    \"arrival_time\": \"2027-06-12T07:45:00\",\n    \"created_at\": \"2026-12-08T09:41:12\"\n  },\n  {\n    \"id\": 2,\n    \"event_id\": 1,\n    \"user_id\": 3,\n    \"name\": \"Thermos de café\",\n    \"quantity\": 2,\n    \"arrival_time\": \"2027-06-12T07:50:00\",\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"id\": 1,\n    \"event_id\": 1,\n    \"user_id\": 2,\n    \"name\": \"Sandwichs\",\n    \"quantity\": 6,\n    \"arrival_time\": \"2027-06-12T07:45:00\",\n    \"created_at\": \"2026-12-08T13:18:22\"\n  },\n  {\n    \"id\": 2,\n    \"event_id\": 1,\n    \"user_id\": 3,\n    \"name\": \"Thermos de café\",\n    \"quantity\": 2,\n    \"arrival_time\": \"2027-06-12T07:50:00\",\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -11247,7 +11243,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"user_id\": 2,\n  \"name\": \"Sandwichs\",\n  \"quantity\": 6,\n  \"arrival_time\": \"2027-06-12T07:45:00\",\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"user_id\": 2,\n  \"name\": \"Sandwichs\",\n  \"quantity\": 6,\n  \"arrival_time\": \"2027-06-12T07:45:00\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -11359,7 +11355,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"user_id\": 2,\n  \"name\": \"Sandwichs\",\n  \"quantity\": 8,\n  \"arrival_time\": \"2027-06-12T07:45:00\",\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"user_id\": 2,\n  \"name\": \"Sandwichs\",\n  \"quantity\": 8,\n  \"arrival_time\": \"2027-06-12T07:45:00\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -11475,7 +11471,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 3,\n  \"event_id\": 1,\n  \"user_id\": 1,\n  \"name\": \"Ballon\",\n  \"quantity\": 1,\n  \"arrival_time\": \"2027-06-12T08:00:00\",\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 3,\n  \"event_id\": 1,\n  \"user_id\": 1,\n  \"name\": \"Ballon\",\n  \"quantity\": 1,\n  \"arrival_time\": \"2027-06-12T08:00:00\",\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -11676,7 +11672,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"driver_id\": 3,\n  \"departure_location\": \"Lyon Perrache\",\n  \"departure_time\": \"2027-06-12T06:30:00\",\n  \"price\": 8.0,\n  \"seats\": 3,\n  \"max_detour_minutes\": 20,\n  \"remaining_seats\": 3,\n  \"passenger_ids\": [],\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"driver_id\": 3,\n  \"departure_location\": \"Lyon Perrache\",\n  \"departure_time\": \"2027-06-12T06:30:00\",\n  \"price\": 8.0,\n  \"seats\": 3,\n  \"max_detour_minutes\": 20,\n  \"remaining_seats\": 3,\n  \"passenger_ids\": [],\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -11762,7 +11758,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "[\n  {\n    \"id\": 1,\n    \"event_id\": 1,\n    \"driver_id\": 3,\n    \"departure_location\": \"Lyon Perrache\",\n    \"departure_time\": \"2027-06-12T06:30:00\",\n    \"price\": 8.0,\n    \"seats\": 3,\n    \"max_detour_minutes\": 20,\n    \"remaining_seats\": 3,\n    \"passenger_ids\": [],\n    \"created_at\": \"2026-12-08T09:41:12\"\n  }\n]"
+              "body": "[\n  {\n    \"id\": 1,\n    \"event_id\": 1,\n    \"driver_id\": 3,\n    \"departure_location\": \"Lyon Perrache\",\n    \"departure_time\": \"2027-06-12T06:30:00\",\n    \"price\": 8.0,\n    \"seats\": 3,\n    \"max_detour_minutes\": 20,\n    \"remaining_seats\": 3,\n    \"passenger_ids\": [],\n    \"created_at\": \"2026-12-08T13:18:22\"\n  }\n]"
             }
           ]
         },
@@ -11848,7 +11844,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"carpool_id\": 1,\n  \"user_id\": 2,\n  \"booked_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"carpool_id\": 1,\n  \"user_id\": 2,\n  \"booked_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -11932,7 +11928,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"driver_id\": 3,\n  \"departure_location\": \"Lyon Perrache\",\n  \"departure_time\": \"2027-06-12T06:30:00\",\n  \"price\": 8.0,\n  \"seats\": 3,\n  \"max_detour_minutes\": 20,\n  \"remaining_seats\": 2,\n  \"passenger_ids\": [\n    2\n  ],\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"driver_id\": 3,\n  \"departure_location\": \"Lyon Perrache\",\n  \"departure_time\": \"2027-06-12T06:30:00\",\n  \"price\": 8.0,\n  \"seats\": 3,\n  \"max_detour_minutes\": 20,\n  \"remaining_seats\": 2,\n  \"passenger_ids\": [\n    2\n  ],\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -12044,7 +12040,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"driver_id\": 3,\n  \"departure_location\": \"Lyon Perrache\",\n  \"departure_time\": \"2027-06-12T06:30:00\",\n  \"price\": 7.5,\n  \"seats\": 3,\n  \"max_detour_minutes\": 30,\n  \"remaining_seats\": 2,\n  \"passenger_ids\": [\n    2\n  ],\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 1,\n  \"event_id\": 1,\n  \"driver_id\": 3,\n  \"departure_location\": \"Lyon Perrache\",\n  \"departure_time\": \"2027-06-12T06:30:00\",\n  \"price\": 7.5,\n  \"seats\": 3,\n  \"max_detour_minutes\": 30,\n  \"remaining_seats\": 2,\n  \"passenger_ids\": [\n    2\n  ],\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -12130,7 +12126,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"carpool_id\": 1,\n  \"user_id\": 1,\n  \"booked_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"carpool_id\": 1,\n  \"user_id\": 1,\n  \"booked_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },
@@ -12329,7 +12325,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": 2,\n  \"event_id\": 1,\n  \"driver_id\": 2,\n  \"departure_location\": \"Villeurbanne\",\n  \"departure_time\": \"2027-06-12T06:45:00\",\n  \"price\": 5.0,\n  \"seats\": 2,\n  \"max_detour_minutes\": 0,\n  \"remaining_seats\": 2,\n  \"passenger_ids\": [],\n  \"created_at\": \"2026-12-08T09:41:12\"\n}"
+              "body": "{\n  \"id\": 2,\n  \"event_id\": 1,\n  \"driver_id\": 2,\n  \"departure_location\": \"Villeurbanne\",\n  \"departure_time\": \"2027-06-12T06:45:00\",\n  \"price\": 5.0,\n  \"seats\": 2,\n  \"max_detour_minutes\": 0,\n  \"remaining_seats\": 2,\n  \"passenger_ids\": [],\n  \"created_at\": \"2026-12-08T13:18:22\"\n}"
             }
           ]
         },

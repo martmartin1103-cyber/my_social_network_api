@@ -5,7 +5,10 @@ Usage : python -m scripts.seed          (refuse si la base contient déjà des u
         python -m scripts.seed --reset  (vide la base avant)
 """
 import sys
+import warnings
 from pathlib import Path
+
+warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
