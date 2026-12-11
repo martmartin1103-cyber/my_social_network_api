@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="__SEARCH__">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE everyday learning: a patient field guide over an AI-built codebase
+   IDEA a blazed trail map: each waypoint is one business step of the real build
+   PICTURE layered landscape with a red-and-white trail and numbered markers (colours from data.theme)
+   COLOUR white ground, deep --ground band, --accent markers, --accent2 highlights, --support fills
+   TYPE Barlow Semi Condensed (signage) + Source Sans 3, JetBrains Mono for code
+   LAYOUT title over full-width map; waypoint panel: phone mock | HTTP exchange, then code | concept; one column under 900px */
+:root{color-scheme:light dark;--ground:#0e3a5a;--accent:#d22b3a;--accent2:#f4c430;--support:#2c5b3f;
+--bg:light-dark(#ffffff,#0c141b);--ink:light-dark(#14202b,#e6edf2);--mute:light-dark(#53616d,#9aabb8);
+--panel:light-dark(#f3f6f8,#131f29);--line:light-dark(#d9e1e7,#263646);--code:light-dark(#0f1b26,#081017);--codeink:#dce6ee;
+--get:light-dark(#1765c1,#6aa8ff);--post:light-dark(#1f8a4c,#5ed08f);--put:light-dark(#b8620b,#ffae5a);--patch:light-dark(#8a6d00,#f4c430);--del:light-dark(#c0283a,#ff6b78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",system-ui,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:800;margin-bottom:10px}
+h3{font-size:22px;font-weight:700}
+p{margin:0 0 12px;max-width:70ch}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{font-size:.9em;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:18px;color:var(--mute)}
+.alt{background:var(--panel)}
+nav.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav.top a{flex:none;text-decoration:none;color:inherit;font-weight:600;font-size:15px;padding:8px 12px;border-radius:6px}
+nav.top a:hover{background:var(--panel)}
+.hero{background:var(--ground);color:#fff;padding-bottom:0}
+.hero h1{color:#fff}.hero .lead{color:#d6e3ec}
+.blaze{display:inline-block;width:34px;height:14px;background:linear-gradient(#fff 0 50%,var(--accent) 50%);vertical-align:middle;margin-right:10px;border-radius:2px}
+.fig{position:relative;height:clamp(260px,34vw,380px);margin-top:18px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.wp{cursor:pointer}.wp:focus{outline:none}.wp:focus-visible circle.ring{stroke:var(--accent2);stroke-width:4}
+svg text{font-family:"Barlow Semi Condensed",sans-serif}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.sthead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:start;margin-bottom:20px}
+.num{width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:800 28px "Barlow Semi Condensed",sans-serif;border:4px solid #fff;box-shadow:0 0 0 2px var(--accent)}
+.who{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.av{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+.navbtns{display:flex;gap:8px}
+button{font:inherit;cursor:pointer}
+.btn,.tab,.case,.opt{min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px}
+.btn{padding:0 16px;font-weight:600}.btn:hover{border-color:var(--ink)}.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.tab:focus-visible,.case:focus-visible,.opt:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+.grid2b{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:24px}
+.lbl{font:700 15px "Barlow Semi Condensed",sans-serif;color:var(--mute);margin:0 0 8px}
+.phone{background:#10171e;border-radius:34px;padding:12px}
+.screen{background:#fff;color:#14202b;border-radius:24px;min-height:440px;overflow:hidden;font-size:15px}
+.sbar{display:flex;justify-content:space-between;padding:8px 18px 4px;font-size:12px;font-weight:700}
+.apph{padding:6px 16px 10px;border-bottom:1px solid #e6ebef;font-weight:700;display:flex;gap:8px;align-items:center}
+.apph small{font-weight:400;color:#6b7783}
+.sc{padding:14px 16px;display:grid;gap:10px}
+.card{border:1px solid #e3e8ec;border-radius:12px;padding:12px}
+.card .cover{height:64px;margin:-12px -12px 10px;border-radius:12px 12px 0 0;background:linear-gradient(160deg,var(--ground),var(--support))}
+.card small,.note2{color:#6b7783}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef2f5;color:#33424f;margin:2px 4px 2px 0}
+.chip.ok{background:#e3f4ea;color:#1f6b3e}.chip.wait{background:#fff3cf;color:#7a5b00}.chip.bad{background:#fde5e7;color:#a11d2b}
+.row{display:flex;align-items:center;gap:10px;margin-top:8px}.row .grow{flex:1}
+.bub{background:#eef3f7;border-radius:12px 12px 12px 4px;padding:8px 10px}
+.reply{margin-left:28px}.reply .bub{background:#e8f3ec}
+.bar{height:22px;background:#eef2f5;border-radius:4px;position:relative;overflow:hidden;margin:4px 0}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--support)}
+.bar span{position:relative;padding-left:8px;font-size:13px;font-weight:600;line-height:22px}
+.bar.win span{color:#fff}
+.pbtn{flex:1;min-height:40px;border-radius:8px;border:1px solid #cfd8df;background:#fff;font-weight:700;display:grid;place-items:center}
+.pbtn.on{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.ticket{border-radius:12px;background:var(--ground);color:#fff;display:grid;grid-template-columns:1fr auto;overflow:hidden}
+.ticket>div{padding:12px}
+.ticket .stub{background:var(--accent2);color:#14202b;border-left:2px dashed var(--ground);display:grid;place-items:center;font:800 22px "Barlow Semi Condensed",sans-serif;writing-mode:vertical-rl}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tab{padding:6px 12px;text-align:left;font-size:14px;font-weight:600}
+.tab[aria-selected=true]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--accent)}
+.m{font:700 12px "JetBrains Mono",monospace;padding:2px 6px;border-radius:4px;color:#fff;margin-right:6px;white-space:nowrap}
+.m-GET{background:var(--get)}.m-POST{background:var(--post)}.m-PUT{background:var(--put)}.m-PATCH{background:var(--patch)}.m-DELETE{background:var(--del)}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.box{background:var(--code);color:var(--codeink);border-radius:8px;padding:12px;font:13px/1.55 "JetBrains Mono",monospace;overflow:auto;white-space:pre;margin:0;max-height:420px}
+.box b{color:#fff}.box .hd{color:#8fb3cc}
+.k{color:#7fc8ff}.s{color:#a6e3a1}.n{color:#f9c57a}.c{color:#7a8c99;font-style:italic}.kw{color:#ff9eb0}.dec{color:#f4c430}.fn{color:#8be9fd}
+.st{display:inline-block;font-weight:700;padding:1px 8px;border-radius:4px;color:#fff}
+.st2{background:#1f8a4c}.st4{background:#c0283a}
+.file{font:600 13px "JetBrains Mono",monospace;color:var(--mute);margin:12px 0 6px}
+.tables{display:flex;flex-wrap:wrap;gap:6px}
+.tbl{font:600 13px "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--bg)}
+.concept{border-left:6px solid var(--accent2);background:var(--panel);border-radius:0 10px 10px 0;padding:16px 18px}
+.pipe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:18px}
+.layers{list-style:none;margin:0;padding:0}
+.layers li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0;position:relative}
+.layers li::before{content:"";position:absolute;left:21px;top:0;bottom:0;width:2px;background:var(--line)}
+.layers li:first-child::before{top:50%}.layers li:last-child::before{bottom:50%}
+.dot{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;background:var(--bg);border:3px solid var(--line);display:grid;place-items:center;font:800 16px "Barlow Semi Condensed",sans-serif;transition:background .25s,border-color .25s}
+.layers li.pass .dot{border-color:var(--post);background:color-mix(in srgb,var(--post) 18%,var(--bg))}
+.layers li.stop .dot{border-color:var(--del);background:var(--del);color:#fff}
+.layers li.off{opacity:.45}
+.layers b{font-family:"Barlow Semi Condensed",sans-serif;font-size:19px}
+.layers small{display:block;color:var(--mute);font-size:14px}
+.cases{display:grid;gap:6px;margin-bottom:14px}
+.case{text-align:left;padding:8px 12px;font-size:15px;display:flex;gap:10px;align-items:center}
+.case[aria-pressed=true]{border-color:var(--ink);background:var(--panel)}
+.case .st{flex:none;font-size:13px}
+.jwt{font:14px/1.6 "JetBrains Mono",monospace;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.j1{color:var(--del)}.j2{color:var(--get)}.j3{color:var(--post)}
+.jparts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.jparts pre{margin:6px 0 0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 15px "Barlow Semi Condensed",sans-serif;color:var(--mute)}
+td:first-child{font-weight:700;white-space:nowrap}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.q p{font-weight:600}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;padding:8px 12px;font-size:15px}
+.opt.good{border-color:var(--post);background:color-mix(in srgb,var(--post) 16%,var(--bg))}
+.opt.bad{border-color:var(--del);background:color-mix(in srgb,var(--del) 12%,var(--bg))}
+.expl{margin-top:8px;font-size:15px;color:var(--mute)}
+.score{font:800 22px "Barlow Semi Condensed",sans-serif}
+.foot{background:var(--ground);color:#e6eef4}
+.foot h2,.foot h3{color:#fff}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:900px){.grid2,.grid2b,.pipe{grid-template-columns:minmax(0,1fr)}.phone{max-width:360px}}
+@media(max-width:600px){.ex,.jparts{grid-template-columns:minmax(0,1fr)}.sthead{grid-template-columns:auto minmax(0,1fr)}.navbtns{grid-column:1/-1}.navbtns .btn{flex:1}table{font-size:14px}th,td{padding:8px 6px}td:first-child{white-space:normal}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections"><div class="wrap" id="nav"></div></nav>
+<header class="band hero" id="parcours"><div class="wrap">
+<h1 id="h1"><span class="blaze" aria-hidden="true"></span></h1>
+<p class="lead" id="lead"></p>
+<div class="fig"><svg id="mapsvg" role="group"></svg></div>
+</div></header>
+<section class="band"><div class="wrap" id="station" aria-live="polite"></div><p class="note wrap" id="truth" style="margin-top:18px"></p></section>
+<section class="band alt" id="trajet"><div class="wrap">
+<h2>Le trajet d'une requête dans le code</h2>
+<p class="lead">Toute requête traverse les mêmes couches. Une erreur, c'est une couche qui dit « stop » : le code renvoyé indique laquelle. Choisis un cas.</p>
+<div class="pipe"><div><div class="cases" id="cases"></div><div id="caseview"></div></div><ol class="layers" id="layers"></ol></div>
+</div></section>
+<section class="band" id="jeton" hidden><div class="wrap">
+<h2>Le jeton, démonté</h2>
+<p class="lead" id="toklead"></p>
+<div class="jwt" id="jwtraw"></div><div class="jparts" id="jparts"></div>
+</div></section>
+<section class="band alt" id="technos"><div class="wrap">
+<h2>Chaque techno a un seul métier</h2>
+<div class="scroll"><table><thead><tr><th>Techno</th><th>Son rôle</th><th>Où dans le projet</th><th>Image</th></tr></thead><tbody id="tech"></tbody></table></div>
+</div></section>
+<section class="band" id="quiz"><div class="wrap">
+<h2>Vérifie que c'est acquis</h2>
+<p class="lead">Des situations tirées du vrai code. <span class="score" id="score"></span></p>
+<div class="quiz" id="qz"></div>
+</div></section>
+<footer class="band foot" id="lancer"><div class="wrap"><h2>Le refaire sur ta machine</h2><div class="cols3" id="run"></div></div></footer>
+<script>
+{
+const D=__DATA__;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STATUS={200:"OK",201:"Created",204:"No Content",400:"Bad Request",401:"Unauthorized",403:"Forbidden",404:"Not Found",409:"Conflict",422:"Unprocessable Entity",429:"Too Many Requests",500:"Internal Server Error"};
+const A=D.actors||{};const actor=k=>A[k]||{name:k?String(k):"Visiteur",full:k?String(k):"Visiteur sans compte",color:"#6b7783"};
+const av=k=>`<span class="av" style="background:${esc(actor(k).color)}">${esc(actor(k).name[0]||"?")}</span>`;
+const th=D.theme||{};for(const[k,v]of Object.entries(th))if(/^#[0-9a-f]{3,8}$/i.test(v))document.documentElement.style.setProperty("--"+k,v);
+
+/* coloration */
+const json=v=>esc(JSON.stringify(v,null,2)).replace(/(&quot;(?:[^&]|&(?!quot;))*?&quot;)(\s*:)?|\b(-?\d+(?:\.\d+)?)\b|\b(true|false|null)\b/g,(m,s,colon,n,b)=>s?(colon?`<span class="k">${s}</span>${colon}`:`<span class="s">${s}</span>`):n?`<span class="n">${n}</span>`:`<span class="kw">${b}</span>`);
+const KW=new Set("def return if not and or in is None True False for while raise class import from with try except else elif lambda async await yield const let var function new this null true false export default interface type public private static void".split(" "));
+const hl=(src,lang)=>{const hash=/^(py|sh|yml|yaml|toml|rb)$/.test(lang);let out="";const re=hash?/(#[^\n]*)|("""[\s\S]*?"""|"[^"\n]*"|'[^'\n]*')|(@[\w.]+)|([A-Za-z_]\w*)|([\s\S])/g:/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`[^`]*`|"[^"\n]*"|'[^'\n]*')|(@[\w.]+)|([A-Za-z_$][\w$]*)|([\s\S])/g;let m;
+ while((m=re.exec(src))){if(m[1])out+=`<span class="c">${esc(m[1])}</span>`;else if(m[2])out+=`<span class="s">${esc(m[2])}</span>`;else if(m[3])out+=`<span class="dec">${esc(m[3])}</span>`;else if(m[4])out+=KW.has(m[4])?`<span class="kw">${m[4]}</span>`:/^[a-z_]\w*$/.test(m[4])&&src.slice(re.lastIndex).startsWith("(")?`<span class="fn">${m[4]}</span>`:m[4];else out+=esc(m[5]);}
+ return out};
+
+/* écran simulé : blocs génériques */
+const tone=t=>({ok:"ok",wait:"wait",bad:"bad"}[t]||"");
+const chips=cs=>(cs||[]).map(c=>typeof c==="string"?`<span class="chip">${esc(c)}</span>`:`<span class="chip ${tone(c.tone)}">${esc(c.text)}</span>`).join("");
+const BLOCK={
+card:b=>`<div class="card">${b.cover?'<div class="cover"></div>':""}${b.title?`<b style="font-size:17px">${esc(b.title)}</b>`:""}${b.subtitle?`<br><small>${esc(b.subtitle)}</small>`:""}${b.text?`<p style="margin:8px 0 0">${esc(b.text)}</p>`:""}${b.chips?`<div style="margin-top:6px">${chips(b.chips)}</div>`:""}${(b.rows||[]).map(r=>`<div class="row">${r.actor!==undefined?av(r.actor):""}<div class="grow">${esc(r.text)}${r.sub?`<br><small>${esc(r.sub)}</small>`:""}</div>${r.value?`<b style="white-space:nowrap">${esc(r.value)}</b>`:""}${r.chip?chips([r.chip]):""}</div>`).join("")}</div>`,
+bubble:b=>`<div class="row ${b.reply?"reply":""}" style="align-items:flex-start;margin:0">${av(b.actor)}<div class="bub grow"><b>${esc(actor(b.actor).name)}</b><br>${esc(b.text)}</div></div>`,
+bars:b=>{const items=b.items||[],tot=items.reduce((s,i)=>s+(+i.value||0),0),max=Math.max(0,...items.map(i=>+i.value||0));return `<div class="card">${b.title?`<b>${esc(b.title)}</b> <small>(${tot})</small>`:""}${items.map(i=>`<div class="bar ${+i.value===max&&max>0?"win":""}"><i style="width:${tot?(+i.value||0)/tot*100:0}%"></i><span>${esc(i.label)} · ${esc(i.value)}</span></div>`).join("")}</div>`},
+buttons:b=>`<div class="row" style="margin:0">${(b.items||[]).map(i=>`<span class="pbtn ${i.on?"on":""}">${esc(i.text)}</span>`).join("")}</div>`,
+ticket:b=>`<div class="ticket"><div>${(b.lines||[]).map((l,k)=>k===1?`<b style="font-size:18px">${esc(l)}</b>`:`<small>${esc(l)}</small>`).join("<br>")}</div><div class="stub">${esc(b.stub)}</div></div>`,
+note:b=>`<p class="note2" style="margin:0;font-size:13px">${esc(b.text)}</p>`};
+const screen=st=>(st.screen||[]).map(b=>(BLOCK[b.type]||BLOCK.note)(b)).join("");
+
+/* en-tête et navigation */
+$("h1").insertAdjacentText("beforeend",D.meta.h1);$("lead").textContent=D.meta.lead;
+$("truth").textContent=D.meta.note||"Les requêtes et réponses affichées ont été produites par une exécution réelle de l'application ; les extraits de code sont lus dans le dépôt.";
+const secs=[["parcours","Le parcours"],["trajet","Trajet d'une requête"],D.token?["jeton","Le jeton"]:null,["technos","Les technos"],["quiz","Quiz"],["lancer","Lancer pour de vrai"]].filter(Boolean);
+$("nav").innerHTML=secs.map(s=>`<a href="#${s[0]}">${s[1]}</a>`).join("");
+
+/* carte */
+const svg=$("mapsvg");let cur=0;svg.setAttribute("aria-label",`Parcours en ${D.stations.length} étapes`);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const drawMap=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const n=D.stations.length,pad=W<520?22:46,narrow=W<640,g=css("--ground"),sp=css("--support"),ac=css("--accent"),a2=css("--accent2");
+ const pts=D.stations.map((_,i)=>{const t=n>1?i/(n-1):.5;return[pad+t*(W-2*pad),H*.86-t*H*.5+Math.sin(i*1.9)*H*.06]});
+ const path=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+ const mtn=(y,amp,col,op,seed)=>{let d=`M0 ${H}`;for(let x=0;x<=W+40;x+=40)d+=` L${x} ${(y-Math.abs(Math.sin(x/97+seed))*amp-Math.abs(Math.sin(x/41+seed*2))*amp*.35).toFixed(1)}`;return `<path d="${d} L${W} ${H}Z" fill="${col}" fill-opacity="${op}"/>`};
+ let s=`<rect width="${W}" height="${H}" fill="${g}"/>`+mtn(H*.42,H*.22,"#ffffff",.18,1)+mtn(H*.58,H*.2,"#ffffff",.14,3)+mtn(H*.8,H*.14,sp,1,5)+mtn(H*.98,H*.08,"#000000",.25,7);
+ s+=`<path d="${path}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="9" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="${path}" fill="none" stroke="${ac}" stroke-width="6" stroke-dasharray="12 12" stroke-linejoin="round"/>`;
+ const r=W<520?13:17;
+ pts.forEach((p,i)=>{const on=i===cur,st=D.stations[i];s+=`<g class="wp" tabindex="0" role="button" data-i="${i}" aria-label="Étape ${i+1} : ${esc(st.title)}"><circle class="ring" cx="${p[0]}" cy="${p[1]}" r="${r+(on?5:2)}" fill="${on?a2:"#fff"}" stroke="#14202b" stroke-width="2"/><circle cx="${p[0]}" cy="${p[1]}" r="${r-2}" fill="${on?"#14202b":ac}"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle" font-size="${r}" font-weight="800" fill="#fff">${i+1}</text>`;
+  if(!narrow||on){const ty=i%2===0?p[1]-r-12:p[1]+r+22;s+=`<text x="${Math.min(Math.max(p[0],50),W-50)}" y="${ty}" text-anchor="middle" font-size="${on?17:14}" font-weight="700" fill="#fff" style="paint-order:stroke;stroke:${g};stroke-width:4px">${esc(st.short)}</text>`}
+  s+="</g>"});
+ svg.innerHTML=s};
+const roMap=new ResizeObserver(drawMap);roMap.observe(svg);
+svg.addEventListener("click",e=>{const w=e.target.closest(".wp");if(w)show(+w.dataset.i,true)});
+svg.addEventListener("keydown",e=>{const w=e.target.closest(".wp");if(w&&(e.key==="Enter"||e.key===" ")){e.preventDefault();show(+w.dataset.i,true)}});
+
+/* étape */
+const box=$("station");let reqIx=0;
+const exch=r=>{const who=r.actor?actor(r.actor).name:"visiteur sans compte";
+ const req=`<b>${esc(r.method)} ${esc(r.url)}</b> HTTP/1.1\n${r.actor?`<span class="hd">Authorization: Bearer eyJ…</span>  <span class="c"># jeton de ${esc(who)}</span>\n`:`<span class="c"># aucun en-tête Authorization</span>\n`}${r.body!=null?`<span class="hd">Content-Type: application/json</span>\n\n${json(r.body)}`:""}`;
+ const res=`<b>HTTP/1.1 ${r.status} ${STATUS[r.status]||""}</b>\n\n${r.response==null?'<span class="c"># pas de contenu</span>':json(r.response)}`;
+ return `<div class="ex"><div><p class="lbl">Requête envoyée par ${esc(who)}</p><pre class="box">${req}</pre></div><div><p class="lbl">Réponse <span class="st ${r.status<300?"st2":"st4"}">${r.status}</span></p><pre class="box">${res}</pre></div></div>`};
+const show=(i,scroll)=>{cur=i;reqIx=0;drawMap();render();if(scroll)box.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})};
+const render=()=>{const st=D.stations[cur],n=D.stations.length,who=actor(st.actor);
+ box.innerHTML=`<div class="sthead"><div class="num">${cur+1}</div><div><div class="who">${av(st.actor)} ${esc(who.full||who.name)}</div><h2 style="margin:0 0 6px">${esc(st.title)}</h2><p style="margin:0">${esc(st.story)}</p></div><div class="navbtns"><button class="btn" id="prev" ${cur?"":"disabled"}>← Préc.</button><button class="btn" id="next" ${cur<n-1?"":"disabled"}>Suiv. →</button></div></div>
+ <div class="grid2"><div><p class="lbl">Ce que voit l'utilisateur</p><div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><span>4G ▮▮▮</span></div><div class="apph">${av(st.actor)} ${esc(D.meta.app_name||"Application")} <small>· ${esc(who.name)}</small></div><div class="sc">${screen(st)}</div></div></div></div>
+ <div><p class="lbl">Échanges avec l'API (${st.requests.length})</p><div class="tabs" role="tablist">${st.requests.map((r,k)=>`<button class="tab" role="tab" data-k="${k}" aria-selected="${k===reqIx}"><span class="m m-${esc(r.method)}">${esc(r.method)}</span>${esc(r.name)}</button>`).join("")}</div><div id="exch">${exch(st.requests[reqIx])}</div></div></div>
+ <div class="grid2b"><div><p class="lbl">Dans le code</p>${st.code.map(c=>`<p class="file">${esc(c.file)} · ligne ${c.line}</p><pre class="box">${hl(c.code,c.lang)}</pre>`).join("")}</div>
+ <div><div class="concept"><h3 style="margin-bottom:8px">${esc(st.concept.title)}</h3><p style="margin:0">${esc(st.concept.text)}</p></div>${st.tables&&st.tables.length?`<p class="lbl" style="margin-top:18px">Données touchées</p><div class="tables">${st.tables.map(t=>`<span class="tbl">${esc(t)}</span>`).join("")}</div>`:""}</div></div>`;
+ box.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{reqIx=+b.dataset.k;box.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===b));box.querySelector("#exch").innerHTML=exch(st.requests[reqIx])}));
+ $("prev").onclick=()=>show(cur-1,false);$("next").onclick=()=>show(cur+1,false)};
+document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,textarea,button,.wp"))return;const rb=box.getBoundingClientRect();if(rb.top>innerHeight||rb.bottom<0)return;if(e.key==="ArrowRight"&&cur<D.stations.length-1)show(cur+1,false);if(e.key==="ArrowLeft"&&cur>0)show(cur-1,false)});
+
+/* trajet */
+const L=D.layers||[],C=D.cases||[];
+if(!L.length||!C.length){$("trajet").hidden=true}else{
+ const cb=$("cases"),lay=$("layers"),cv=$("caseview");
+ cb.innerHTML=C.map((c,k)=>`<button class="case" data-k="${k}" aria-pressed="${k===0}"><span class="st ${c.status<300?"st2":"st4"}">${c.status}</span>${esc(c.label)}</button>`).join("");
+ const pick=k=>{const c=C[k],s=c.stop==null?99:c.stop;cb.querySelectorAll(".case").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.k===k));
+  lay.innerHTML=L.map((l,i)=>`<li class="${i<s?"pass":i===s?"stop":"off"}"><span class="dot">${i===s?"✕":i+1}</span><div><b>${esc(l.name)}</b><small><code>${esc(l.where)}</code></small><small>${esc(l.role)}</small></div></li>`).join("");
+  cv.innerHTML=`<p style="font-weight:600">${c.stop==null?"":`Arrêt à la couche « ${esc(L[s].name)} ». `}${esc(c.why)}</p><pre class="box"><b>${esc(c.method)} ${esc(c.url)}</b>  <span class="c"># ${c.actor?"par "+esc(actor(c.actor).name):"sans jeton"}</span>\n${c.body!=null?json(c.body)+"\n":""}\n<b>${c.status} ${STATUS[c.status]||""}</b>\n${c.response==null?"":json(c.response)}</pre>`};
+ cb.addEventListener("click",e=>{const b=e.target.closest(".case");if(b)pick(+b.dataset.k)});pick(0)}
+
+/* jeton */
+if(D.token&&D.token.raw){$("jeton").hidden=false;$("toklead").textContent=D.token.lead||"Trois morceaux en base64 séparés par des points : tout le monde peut lire les deux premiers, seul le serveur peut produire la signature.";
+ const p=D.token.raw.split("."),dec=s=>{try{return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))))}catch(e){return null}};
+ $("jwtraw").innerHTML=p.map((x,i)=>`<span class="j${i+1}">${esc(x)}</span>`).join(".");
+ const pl=dec(p[1])||{},exp=pl.exp?new Date(pl.exp*1000):null,n=D.token.notes||{};
+ $("jparts").innerHTML=`<div class="panel"><b class="j1">En-tête</b><pre>${json(dec(p[0]))}</pre><p class="note">${esc(n.header||"")}</p></div><div class="panel"><b class="j2">Contenu</b><pre>${json(pl)}</pre><p class="note">${esc(n.payload||"")}${exp?` Expiration : ${exp.toLocaleString("fr-FR")}.`:""}</p></div><div class="panel"><b class="j3">Signature</b><pre>HMAC(en-tête + "." + contenu, clé secrète)</pre><p class="note">${esc(n.signature||"")}</p></div>`}
+
+/* technos, quiz, lancer */
+$("tech").innerHTML=(D.tech||[]).map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.role)}</td><td><code>${esc(r.where)}</code></td><td>${esc(r.analogy||"")}</td></tr>`).join("");
+const Q=D.quiz||[],qz=$("qz"),ans={};
+qz.innerHTML=Q.map((q,i)=>`<div class="panel q"><p>${i+1}. ${esc(q.q)}</p><div class="opts">${q.options.map((o,j)=>`<button class="opt" data-q="${i}" data-o="${j}">${esc(o)}</button>`).join("")}</div><p class="expl" id="ex${i}" hidden>${esc(q.explain)}</p></div>`).join("");
+qz.addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;const i=+b.dataset.q,j=+b.dataset.o;if(i in ans)return;ans[i]=j===Q[i].answer;
+ qz.querySelectorAll(`.opt[data-q="${i}"]`).forEach(x=>{const k=+x.dataset.o;if(k===Q[i].answer)x.classList.add("good");else if(k===j)x.classList.add("bad")});$("ex"+i).hidden=false;
+ const k=Object.keys(ans).length,g=Object.values(ans).filter(Boolean).length;$("score").textContent=`Score : ${g}/${k}`});
+$("run").innerHTML=(D.run||[]).map((r,i)=>`<div><h3>${i+1}. ${esc(r.title)}</h3><p>${esc(r.text)}</p>${r.code?`<pre class="box">${esc(r.code)}</pre>`:""}</div>`).join("");
+render();
+}
+</script>
+</body>
+</html>

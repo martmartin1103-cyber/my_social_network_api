@@ -1,0 +1,14 @@
+# Gabarit api-deploy : une seule instance, base SQLite sur volume (démo, VPS, Fly avec volume).
+services:
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////data/app.db
+      WEB_CONCURRENCY: "1"   # SQLite : un seul processus écrivain
+    volumes:
+      - appdata:/data
+    ports:
+      - "8000:8000"
+volumes:
+  appdata:

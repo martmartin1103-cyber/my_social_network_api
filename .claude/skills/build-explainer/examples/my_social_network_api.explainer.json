@@ -1,0 +1,223 @@
+{
+  "meta": {
+    "title": "Comprendre mon API",
+    "lang": "fr",
+    "h1": "Ton API, une rando à la fois",
+    "lead": "Alice organise une sortie au lac d'Annecy avec les Randonneurs de Lyon, puis un festival de jazz. Chaque balise du sentier est une étape réelle du build : clique dessus pour voir l'écran de l'utilisateur, la requête HTTP, la réponse de l'API et le code Python qui a travaillé.",
+    "search": "Guide interactif pour comprendre une API REST FastAPI de réseau social à travers un cas concret : l'organisation d'une randonnée et d'un festival. Un sentier balisé de dix étapes montre pour chacune l'écran utilisateur, la vraie requête HTTP, la vraie réponse JSON et le code. Inclut le trajet d'une requête couche par couche, les codes d'erreur, un décodeur de jeton JWT, les technos et un quiz.",
+    "app_name": "My Social Network",
+    "note": "Requêtes et réponses produites par l'API (scénario scripts/scenario.py rejoué par capture.py) ; extraits de code lus dans le dépôt. Les dates created_at sont celles de l'exécution."
+  },
+  "theme": {"ground": "#0e3a5a", "accent": "#d22b3a", "accent2": "#f4c430", "support": "#2c5b3f"},
+  "actors": {
+    "alice": {"name": "Alice", "full": "Alice Durand", "color": "#d22b3a"},
+    "bob": {"name": "Bob", "full": "Bob Lefebvre", "color": "#1765c1"},
+    "carol": {"name": "Carol", "full": "Carol Petit", "color": "#2c5b3f"},
+    "jean": {"name": "Jean", "full": "Jean Martin, visiteur sans compte", "color": "#8a6d00"}
+  },
+  "stations": [
+    {
+      "id": "compte", "short": "Connexion", "title": "Alice se connecte", "actor": "alice",
+      "story": "Alice se connecte : l'API vérifie son mot de passe et lui remet un jeton JWT, une sorte de badge qu'elle montrera à chaque requête suivante.",
+      "screen": [
+        {"type": "card", "title": "{{Mon profil|first_name}} {{Mon profil|last_name}}", "subtitle": "@{{Mon profil|username}} · {{Mon profil|email}}", "text": "{{Mon profil|bio}}"},
+        {"type": "card", "chips": [{"text": "Connectée", "tone": "ok"}, "Jeton valable 24 h"], "text": "L'appli garde le jeton et l'ajoute à chaque requête suivante."}
+      ],
+      "requests": ["Se connecter (Alice)", "Mon profil"],
+      "code": [
+        {"file": "app/routers/auth.py", "from": "@router.post(\"/login\"", "to": "return TokenResponse"},
+        {"file": "app/security.py", "from": "def create_access_token", "to": "return jwt.encode"}
+      ],
+      "concept": {"title": "Authentification par jeton (JWT)", "text": "HTTP ne garde aucun souvenir d'une requête à l'autre. Le client renvoie donc le jeton dans l'en-tête Authorization: Bearer … ; le serveur vérifie la signature avec sa SECRET_KEY et lit l'id de l'utilisateur dans le champ sub, sans rien stocker."},
+      "tables": ["users"]
+    },
+    {
+      "id": "groupe", "short": "Groupe", "title": "Elle crée le groupe", "actor": "alice",
+      "story": "Alice ouvre « {{Créer un groupe|name}} », un groupe public. Elle en devient administratrice et un fil « Discussion générale » est créé tout seul. Bob le rejoint.",
+      "screen": [
+        {"type": "card", "cover": true, "title": "{{Créer un groupe|name}}", "chips": ["Groupe {{Créer un groupe|group_type}}", "Fil « Discussion générale »"], "text": "{{Créer un groupe|description}}"},
+        {"type": "card", "title": "Membres", "rows": [{"actor": "alice", "text": "Alice", "chip": {"text": "admin", "tone": "bad"}}, {"actor": "bob", "text": "Bob", "chip": "{{Rejoindre un groupe public|role}}"}]}
+      ],
+      "requests": ["Créer un groupe", "Rejoindre un groupe public"],
+      "code": [{"file": "app/routers/groups.py", "from": "@router.post(\"\", response_model=GroupResponse", "to": "return db_group"}],
+      "concept": {"title": "REST : des ressources et des verbes", "text": "Chaque chose du métier est une ressource avec son URL (/groups, /groups/1/members). Le verbe dit l'action : POST crée, GET lit, PUT/PATCH modifie, DELETE supprime. Une création réussie répond 201 Created avec la ressource et son id."},
+      "tables": ["groups", "group_members", "threads"]
+    },
+    {
+      "id": "evenement", "short": "Événement", "title": "La rando est créée, tout le groupe est invité", "actor": "alice",
+      "story": "Alice crée « {{Créer un événement dans un groupe (invite tous les membres)|name}} » dans le groupe. Sans rien faire de plus, Bob et Carol reçoivent une invitation en attente.",
+      "screen": [
+        {"type": "card", "title": "{{Créer un événement dans un groupe (invite tous les membres)|name}}", "subtitle": "12 juin 2027 · {{Créer un événement dans un groupe (invite tous les membres)|location}}", "text": "{{Créer un événement dans un groupe (invite tous les membres)|description}}", "chips": ["Privé", "Shopping list", "Covoiturage"]},
+        {"type": "card", "title": "Invités automatiquement", "rows": [
+          {"actor": "alice", "text": "Alice", "chip": {"text": "organisatrice", "tone": "ok"}},
+          {"actor": "bob", "text": "Bob", "chip": {"text": "{{Lister organisateurs et participants|1.status}}", "tone": "wait"}},
+          {"actor": "carol", "text": "Carol", "chip": {"text": "{{Lister organisateurs et participants|2.status}}", "tone": "wait"}}
+        ]}
+      ],
+      "requests": ["Créer un événement dans un groupe (invite tous les membres)", "Lister organisateurs et participants"],
+      "code": [{"file": "app/routers/events.py", "from": "def _create_event", "to": "return event"}],
+      "concept": {"title": "La logique métier vit dans la route", "text": "Le client n'envoie qu'un événement. Le serveur applique la règle « inviter tous les membres » : il lit group_members, crée une ligne event_participants par membre, puis valide le tout en une seule transaction (db.commit). Si une étape échoue, rien n'est enregistré."},
+      "tables": ["events", "event_participants", "group_members"]
+    },
+    {
+      "id": "invitation", "short": "Invitation", "title": "Bob accepte l'invitation", "actor": "bob",
+      "story": "Bob répond oui. Seul Bob peut répondre pour lui-même : Alice ne peut pas accepter à sa place.",
+      "screen": [
+        {"type": "card", "rows": [{"actor": "alice", "text": "Alice t'invite à Rando au lac d'Annecy", "sub": "12 juin 2027 · Talloires"}]},
+        {"type": "buttons", "items": [{"text": "Accepter ✓", "on": true}, {"text": "Décliner"}]},
+        {"type": "card", "text": "Ton statut :", "chips": [{"text": "{{Accepter une invitation (Bob)|status}}", "tone": "ok"}]}
+      ],
+      "requests": ["Accepter une invitation (Bob)", "Accepter une invitation (Carol)"],
+      "code": [{"file": "app/routers/events.py", "from": "def update_event_participant", "to": "participation.status = payload.status"}],
+      "concept": {"title": "PATCH et le contrôle des droits", "text": "PATCH modifie une partie d'une ressource (ici le seul champ status). Être connecté ne suffit pas : la route vérifie que current_user.id est bien l'invité, sinon 403 Forbidden : on sait qui tu es, mais tu n'as pas le droit."},
+      "tables": ["event_participants"]
+    },
+    {
+      "id": "discussion", "short": "Discussion", "title": "On s'organise dans un fil", "actor": "bob",
+      "story": "Alice ouvre le fil « {{Créer un fil (événement)|title}} ». Bob propose un rendez-vous, Carol répond en commentaire.",
+      "screen": [
+        {"type": "card", "title": "{{Créer un fil (événement)|title}}", "subtitle": "Fil de l'événement"},
+        {"type": "bubble", "actor": "bob", "text": "{{Poster un message|content}}"},
+        {"type": "bubble", "actor": "carol", "text": "{{Commenter un message|content}}", "reply": true}
+      ],
+      "requests": ["Créer un fil (événement)", "Poster un message", "Commenter un message"],
+      "code": [
+        {"file": "app/schemas.py", "from": "class ThreadCreate", "to": "return self"},
+        {"file": "app/models.py", "from": "class Thread(Base)", "to": "name=\"ck_thread_group_xor_event\"", "append": ["        ),", "    )"]}
+      ],
+      "concept": {"title": "Validation Pydantic, puis filet de sécurité en base", "text": "Un fil appartient à un groupe OU à un événement. Pydantic vérifie la règle dès l'arrivée du JSON (422 sinon). La même règle existe dans la base (CheckConstraint) : même un bug ne pourrait pas enregistrer une donnée incohérente."},
+      "tables": ["threads", "messages", "message_comments"]
+    },
+    {
+      "id": "sondage", "short": "Sondage", "title": "Sondage : quel parcours ?", "actor": "alice",
+      "story": "Alice fait choisir le parcours et le repas. Chacun n'a qu'une voix par question : pour changer d'avis, on modifie son vote avec PUT.",
+      "screen": [
+        {"type": "card", "title": "{{Résultats du sondage|title}}"},
+        {"type": "bars", "title": "{{Résultats du sondage|questions.0.text}}", "items": [
+          {"label": "{{Résultats du sondage|questions.0.options.0.text}}", "value": "{{Résultats du sondage|questions.0.options.0.votes}}"},
+          {"label": "{{Résultats du sondage|questions.0.options.1.text}}", "value": "{{Résultats du sondage|questions.0.options.1.votes}}"},
+          {"label": "{{Résultats du sondage|questions.0.options.2.text}}", "value": "{{Résultats du sondage|questions.0.options.2.votes}}"}
+        ]},
+        {"type": "bars", "title": "{{Résultats du sondage|questions.1.text}}", "items": [
+          {"label": "{{Résultats du sondage|questions.1.options.0.text}}", "value": "{{Résultats du sondage|questions.1.options.0.votes}}"},
+          {"label": "{{Résultats du sondage|questions.1.options.1.text}}", "value": "{{Résultats du sondage|questions.1.options.1.votes}}"}
+        ]}
+      ],
+      "requests": ["Créer un sondage (organisateur)", "Répondre au sondage (Bob)", "Résultats du sondage"],
+      "code": [
+        {"file": "app/routers/polls.py", "from": "def vote(", "to": "return _my_votes"},
+        {"file": "app/models.py", "from": "class PollVote(Base)", "to": "__table_args__"}
+      ],
+      "concept": {"title": "Unicité : 409 Conflict", "text": "Le code vérifie si la personne a déjà voté et répond 409 si oui ; la base garantit la même chose avec UniqueConstraint(question_id, user_id). 409 veut dire : requête correcte, mais en conflit avec ce qui existe déjà."},
+      "tables": ["polls", "poll_questions", "poll_options", "poll_votes"]
+    },
+    {
+      "id": "shopping", "short": "Shopping list", "title": "Qui apporte quoi ?", "actor": "bob",
+      "story": "Bob apporte des sandwichs, Carol du café. Si Alice propose aussi des « sandwichs », l'API refuse : c'est déjà pris.",
+      "screen": [
+        {"type": "card", "title": "Qui apporte quoi ?", "rows": [
+          {"actor": "bob", "text": "{{Shopping list d'un événement|0.name}} × {{Shopping list d'un événement|0.quantity}}", "sub": "arrivée {{Shopping list d'un événement|0.arrival_time}}"},
+          {"actor": "carol", "text": "{{Shopping list d'un événement|1.name}} × {{Shopping list d'un événement|1.quantity}}", "sub": "arrivée {{Shopping list d'un événement|1.arrival_time}}"}
+        ]},
+        {"type": "card", "chips": [{"text": "409", "tone": "bad"}], "text": "{{409 — Article déjà apporté|detail}}"}
+      ],
+      "requests": ["J'apporte quelque chose (Bob)", "J'apporte quelque chose (Carol)", "Shopping list d'un événement"],
+      "code": [{"file": "app/routers/shopping.py", "from": "def _check_unique_name", "to": "raise conflict"}],
+      "concept": {"title": "Une règle métier écrite en requête SQL", "text": "func.lower(...) compare les noms sans tenir compte des majuscules. SQLAlchemy traduit ce Python en SQL : SELECT … WHERE lower(name) = 'sandwichs'."},
+      "tables": ["shopping_items"]
+    },
+    {
+      "id": "covoiturage", "short": "Covoiturage", "title": "Covoiturage depuis Perrache", "actor": "carol",
+      "story": "Carol propose un trajet, Bob réserve une place. L'API calcule elle-même les places restantes.",
+      "screen": [
+        {"type": "card", "rows": [{"actor": "carol", "text": "{{Détail d'un trajet|departure_location}} → Talloires", "sub": "départ {{Détail d'un trajet|departure_time}} · détour max {{Détail d'un trajet|max_detour_minutes}} min", "value": "{{Détail d'un trajet|price}} €"}]},
+        {"type": "card", "title": "{{Détail d'un trajet|remaining_seats}} places restantes sur {{Détail d'un trajet|seats}}", "rows": [{"actor": "bob", "text": "Bob, passager"}]}
+      ],
+      "requests": ["Proposer un trajet", "Réserver une place", "Détail d'un trajet"],
+      "code": [{"file": "app/routers/carpools.py", "from": "def book_seat", "to": "return booking"}],
+      "concept": {"title": "Champs calculés et response_model", "text": "remaining_seats n'est pas stocké : la route le calcule au moment de répondre. Le response_model décrit la forme exacte du JSON renvoyé et filtre ce qui ne doit pas sortir, comme un password_hash."},
+      "tables": ["carpools", "carpool_bookings"]
+    },
+    {
+      "id": "album", "short": "Album photo", "title": "Les photos du jour", "actor": "carol",
+      "story": "Après la rando, Alice crée un album. Carol poste une photo, Bob la commente. Seuls les participants peuvent poster.",
+      "screen": [
+        {"type": "card", "cover": true, "title": "{{Poster une photo|caption}}", "subtitle": "par Carol"},
+        {"type": "bubble", "actor": "bob", "text": "{{Commenter une photo|content}}"}
+      ],
+      "requests": ["Créer un album", "Poster une photo", "Commenter une photo"],
+      "code": [{"file": "app/routers/albums.py", "from": "def add_photo(", "to": "return photo"}],
+      "concept": {"title": "Dépendances réutilisables", "text": "require_event_participant est écrite une fois dans deps.py et réutilisée par les photos, les votes, la shopping list et le covoiturage. Même idée pour Depends(get_db) et Depends(get_current_user) : FastAPI les exécute avant la route."},
+      "tables": ["photo_albums", "photos", "photo_comments"]
+    },
+    {
+      "id": "billetterie", "short": "Billetterie", "title": "Festival Jazz : Jean achète sans compte", "actor": "jean",
+      "story": "Événement public : Alice met en vente des {{Créer un type de billet|name}}. Jean, sans compte, achète un billet ; il ne pourra pas en acheter un second.",
+      "screen": [
+        {"type": "card", "title": "Festival Jazz sur Saône", "subtitle": "5 juil. 2027 · Quai Saint-Antoine, Lyon", "rows": [
+          {"text": "{{Types de billets disponibles (sans compte)|0.name}}", "value": "{{Types de billets disponibles (sans compte)|0.price}} €"},
+          {"text": "{{Types de billets disponibles (sans compte)|1.name}}", "value": "{{Types de billets disponibles (sans compte)|1.price}} €"}
+        ]},
+        {"type": "ticket", "lines": ["BILLET N°{{Acheter un billet (sans compte)|id}}", "{{Types de billets disponibles (sans compte)|0.name}}", "{{Acheter un billet (sans compte)|first_name}} {{Acheter un billet (sans compte)|last_name}}"], "stub": "{{Types de billets disponibles (sans compte)|0.price}} €"},
+        {"type": "note", "text": "Aucun compte, aucun jeton : juste un formulaire."}
+      ],
+      "requests": ["Créer un type de billet", "Types de billets disponibles (sans compte)", "Acheter un billet (sans compte)"],
+      "code": [{"file": "app/routers/tickets.py", "from": "def buy_ticket", "to": "return ticket"}],
+      "concept": {"title": "Routes publiques et routes protégées", "text": "buy_ticket ne demande pas Depends(get_current_user) : elle est ouverte à tous, sans jeton. Protéger une route, c'est simplement ajouter cette dépendance."},
+      "tables": ["ticket_types", "tickets"]
+    }
+  ],
+  "layers": [
+    {"name": "Client", "where": "Swagger, Postman ou l'appli", "role": "Envoie verbe + URL + en-têtes + corps JSON."},
+    {"name": "Uvicorn", "where": "uvicorn app.main:app", "role": "Serveur ASGI : écoute le port, transmet à FastAPI."},
+    {"name": "Routage FastAPI", "where": "app/main.py, app/routers/*.py", "role": "Trouve la fonction qui correspond au verbe et au chemin."},
+    {"name": "Dépendances", "where": "app/deps.py, app/security.py", "role": "Ouvre la session BDD et vérifie le jeton : 401 sinon."},
+    {"name": "Validation Pydantic", "where": "app/schemas.py", "role": "JSON → objet Python typé, règles de format : 422 sinon."},
+    {"name": "Logique métier", "where": "app/routers/*.py + require_* de deps.py", "role": "Droits, doublons, quotas : 403, 404, 409, 400."},
+    {"name": "ORM SQLAlchemy", "where": "app/models.py, app/database.py", "role": "Traduit les objets Python en requêtes SQL."},
+    {"name": "SQLite", "where": "social_network.db", "role": "Stocke et applique UNIQUE, FOREIGN KEY, CHECK."}
+  ],
+  "cases": [
+    {"capture": "Créer un événement dans un groupe (invite tous les membres)", "label": "Créer la rando (succès)", "why": "Toutes les couches disent oui : les lignes sont écrites en base, puis le response_model met la réponse en forme."},
+    {"capture": "401 — Requête sans jeton", "label": "Requête sans jeton", "stop": 3, "why": "get_current_user ne trouve pas de jeton : la route n'est même pas exécutée."},
+    {"capture": "422 — Date de fin avant la date de début", "label": "Date de fin avant le début", "stop": 4, "why": "Le model_validator de EventCreate rejette le JSON avant toute logique."},
+    {"capture": "422 — Fil lié à un groupe ET à un événement", "label": "Fil lié à un groupe ET à un événement", "stop": 4, "why": "Le validateur exactly_one_parent de ThreadCreate refuse."},
+    {"capture": "403 — Modifier un événement sans être organisateur", "label": "Bob modifie la rando d'Alice", "stop": 5, "why": "Bob est authentifié, mais require_event_manager constate qu'il n'organise pas."},
+    {"capture": "409 — Email déjà utilisé", "label": "Email déjà utilisé", "stop": 5, "why": "_check_unique trouve l'email avant d'écrire en base."},
+    {"capture": "409 — Deuxième réponse à la même question", "label": "Deuxième vote à la même question", "stop": 5, "why": "vote() détecte le vote existant ; il faut PUT pour changer d'avis."},
+    {"capture": "409 — Une personne extérieure ne peut avoir qu'un billet", "label": "Second billet pour Jean", "stop": 5, "why": "Un seul billet par email et par événement."},
+    {"capture": "400 — Billetterie sur un événement sans billetterie", "label": "Billetterie sur la rando privée", "stop": 5, "why": "Demande valide, mais impossible dans ce contexte (règle métier)."}
+  ],
+  "token": {
+    "capture": "Se connecter (Alice)", "path": "access_token",
+    "lead": "Le vrai jeton renvoyé par POST /auth/login. Si quelqu'un remplace \"sub\": \"1\" par \"2\" pour se faire passer pour Bob, la signature ne correspond plus et l'API répond 401.",
+    "notes": {"header": "HS256 : HMAC avec SHA-256 (ALGORITHM dans security.py).", "payload": "sub = id d'Alice, exp = expiration (24 h après la connexion).", "signature": "Vérifiée par decode_access_token avec SECRET_KEY. Le mot de passe n'est jamais dans le jeton : il est stocké haché (PBKDF2, sel, 260 000 itérations)."}
+  },
+  "tech": [
+    {"name": "Python 3.11+", "role": "Le langage de tout le projet", "where": "app/, scripts/, tests/", "analogy": "Les jambes"},
+    {"name": "FastAPI", "role": "Routes, dépendances, documentation générée", "where": "app/main.py, app/routers/", "analogy": "Le topo-guide"},
+    {"name": "Uvicorn", "role": "Serveur ASGI qui fait tourner FastAPI", "where": "start.sh, start.bat", "analogy": "Le refuge qui accueille"},
+    {"name": "Pydantic 2", "role": "Valide le JSON entrant, met en forme le JSON sortant", "where": "app/schemas.py", "analogy": "Le contrôle du sac au départ"},
+    {"name": "SQLAlchemy 2", "role": "ORM : classes Python ↔ tables SQL", "where": "app/models.py, app/database.py", "analogy": "L'interprète"},
+    {"name": "SQLite", "role": "Base de données dans un fichier", "where": "social_network.db", "analogy": "Le carnet de bord"},
+    {"name": "PyJWT", "role": "Crée et vérifie les jetons signés", "where": "app/security.py", "analogy": "Le bracelet d'accès"},
+    {"name": "hashlib PBKDF2", "role": "Hache les mots de passe avec un sel", "where": "app/security.py", "analogy": "Le cadenas"},
+    {"name": "pytest", "role": "Tests automatiques, dont le scénario complet", "where": "tests/", "analogy": "La reconnaissance du parcours"},
+    {"name": "OpenAPI · Swagger", "role": "Documentation interactive générée depuis le code", "where": "/docs, docs/openapi.json", "analogy": "La carte IGN"},
+    {"name": "Postman", "role": "Collection de requêtes rejouables", "where": "docs/postman/", "analogy": "La trace GPS"}
+  ],
+  "quiz": [
+    {"q": "Un visiteur appelle GET /api/v1/users sans en-tête Authorization. Réponse ?", "options": ["401 Unauthorized", "403 Forbidden", "404 Not Found", "200 avec une liste vide"], "answer": 0, "explain": "get_current_user ne trouve pas de jeton : 401. Le 403 est pour quelqu'un d'identifié qui n'a pas le droit."},
+    {"q": "Bob, connecté, tente de renommer la rando organisée par Alice.", "options": ["401", "403", "409", "422"], "answer": 1, "explain": "Bob est authentifié mais require_event_manager refuse : 403."},
+    {"q": "Quelle couche refuse un événement dont la fin précède le début ?", "options": ["SQLite", "La logique de la route", "Le modèle Pydantic EventCreate", "Uvicorn"], "answer": 2, "explain": "Le model_validator check_rules lève une erreur : 422 avant d'exécuter la route."},
+    {"q": "Pour accepter une invitation on envoie seulement {\"status\": \"accepted\"}. Quel verbe ?", "options": ["GET", "POST", "PATCH", "DELETE"], "answer": 2, "explain": "PATCH est le verbe conventionnel pour changer un champ précis d'une ressource existante."},
+    {"q": "Carol a déjà voté et renvoie un POST de vote sur la même question.", "options": ["Son vote est remplacé", "409, il faut utiliser PUT", "Deux votes sont comptés", "422"], "answer": 1, "explain": "Une voix par question (UniqueConstraint + vérification dans vote()). Pour changer : PUT."},
+    {"q": "Bob demande un groupe secret dont il n'est pas membre.", "options": ["403", "404", "401", "200 sans les membres"], "answer": 1, "explain": "get_group_or_404 répond 404 : on ne révèle même pas que le groupe existe."},
+    {"q": "Comment l'API sait-elle, à la 2ᵉ requête, que c'est Alice ?", "options": ["Une session en mémoire", "Le jeton signé contient son id", "L'email dans le corps", "L'adresse IP"], "answer": 1, "explain": "Le JWT porte sub = 1, signé avec SECRET_KEY : l'API est sans état."}
+  ],
+  "run": [
+    {"title": "Lancer l'API", "text": "macOS / Linux, depuis le dossier du projet (Windows : start.bat). Comptes alice, bob, carol, mot de passe motdepasse123.", "code": "./start.sh"},
+    {"title": "Rejouer le parcours", "text": "Ouvre http://127.0.0.1:8000/docs, connecte-toi avec Alice, clique sur Authorize, colle le jeton, puis rejoue les étapes dans l'ordre."},
+    {"title": "Provoquer les erreurs et tester", "text": "Sans jeton (401), Bob qui modifie la rando (403), deux votes (409), dates inversées (422). Puis :", "code": "python -m pytest -q"}
+  ]
+}

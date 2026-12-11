@@ -1,0 +1,31 @@
+# syntax=docker/dockerfile:1
+# Gabarit api-deploy : API Python ASGI (FastAPI, Starlette…). Remplacer les valeurs __ENTRE_TIRETS__.
+#   __APP_MODULE__   ex : app.main:app
+#   __HEALTH_PATH__  ex : /api/health
+#   __COPY_DIRS__    dossiers de code à copier, ex : app
+ARG PYTHON_VERSION=3.12
+
+FROM python:${PYTHON_VERSION}-slim AS builder
+WORKDIR /build
+COPY requirements.txt .
+RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
+
+FROM python:${PYTHON_VERSION}-slim
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PORT=8000 \
+    WEB_CONCURRENCY=2
+RUN useradd --create-home --uid 10001 app \
+ && mkdir -p /data && chown app:app /data
+WORKDIR /srv
+COPY --from=builder /wheels /wheels
+RUN pip install --no-cache-dir /wheels/* && rm -rf /wheels
+COPY --chown=app:app __COPY_DIRS__ ./__COPY_DIRS__
+USER app
+EXPOSE 8000
+# /data : seul dossier inscriptible, à monter en volume si la base est un fichier SQLite
+VOLUME ["/data"]
+HEALTHCHECK --interval=30s --timeout=3s --start-period=20s --retries=3 \
+  CMD python -c "import os,urllib.request;urllib.request.urlopen('http://127.0.0.1:%s__HEALTH_PATH__' % os.environ.get('PORT','8000'), timeout=2)"
+# Pas de seed, pas de --reload. $PORT est imposé par Render, Cloud Run, Fly…
+CMD ["sh", "-c", "exec uvicorn __APP_MODULE__ --host 0.0.0.0 --port \"$PORT\" --workers \"$WEB_CONCURRENCY\" --proxy-headers --forwarded-allow-ips='*' --no-server-header --timeout-graceful-shutdown 20"]

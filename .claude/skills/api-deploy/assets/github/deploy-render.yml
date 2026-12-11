@@ -1,0 +1,21 @@
+# Gabarit api-deploy : .github/workflows/deploy.yml pour Render.
+# Secret GitHub requis : RENDER_DEPLOY_HOOK_URL (Render > service > Settings > Deploy Hook).
+name: deploy
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Déclencher le déploiement Render (service runtime docker, autoDeploy désactivé)
+        run: curl -fsS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+      - uses: actions/checkout@v4
+      - name: Vérification après déploiement (lecture seule)
+        run: |
+          sleep 60
+          bash .claude/skills/api-deploy/scripts/prod_check.sh "${{ vars.BASE_URL }}"

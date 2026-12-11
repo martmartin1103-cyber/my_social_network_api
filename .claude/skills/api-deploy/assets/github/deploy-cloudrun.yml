@@ -1,0 +1,44 @@
+# Gabarit api-deploy : .github/workflows/deploy.yml pour Google Cloud Run (fédération d'identité OIDC, sans clé JSON).
+# Variables GitHub : GCP_PROJECT, GCP_REGION, GCP_WIF_PROVIDER, GCP_SERVICE_ACCOUNT, SERVICE, BASE_URL.
+# Les secrets applicatifs (SECRET_KEY, DATABASE_URL) vivent dans Secret Manager.
+name: deploy
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT }}/api/${{ vars.SERVICE }}:${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Construire et pousser dans Artifact Registry
+        run: |
+          gcloud auth configure-docker ${{ vars.GCP_REGION }}-docker.pkg.dev --quiet
+          docker build -t "$IMAGE" . && docker push "$IMAGE"
+      - name: Migrations (job Cloud Run, avant le trafic)
+        if: hashFiles('alembic.ini') != ''
+        run: |
+          gcloud run jobs deploy ${{ vars.SERVICE }}-migrate --image "$IMAGE" --region ${{ vars.GCP_REGION }} \
+            --set-secrets DATABASE_URL=DATABASE_URL:latest,SECRET_KEY=SECRET_KEY:latest --command alembic --args upgrade,head --execute-now --wait
+      - name: Déployer
+        run: |
+          gcloud run deploy ${{ vars.SERVICE }} --image "$IMAGE" --region ${{ vars.GCP_REGION }} --allow-unauthenticated \
+            --set-env-vars APP_ENV=production --set-secrets DATABASE_URL=DATABASE_URL:latest,SECRET_KEY=SECRET_KEY:latest \
+            --concurrency 20 --min-instances 0 --max-instances 3
+      - name: Vérification après déploiement (lecture seule)
+        run: bash .claude/skills/api-deploy/scripts/prod_check.sh "${{ vars.BASE_URL }}"

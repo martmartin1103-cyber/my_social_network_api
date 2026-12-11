@@ -1,0 +1,19 @@
+# Gabarit api-deploy : render.yaml (Blueprint). Offre gratuite : mise en veille, disque éphémère => Postgres obligatoire.
+services:
+  - type: web
+    name: __SERVICE__
+    runtime: docker
+    plan: free
+    healthCheckPath: __HEALTH_PATH__
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false          # URL Neon/Supabase/Render Postgres, saisie dans le tableau de bord
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: WEB_CONCURRENCY
+        value: "1"
+    # preDeployCommand: alembic upgrade head   # dès que les migrations existent (offres payantes)
